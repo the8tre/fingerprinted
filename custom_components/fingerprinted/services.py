@@ -12,7 +12,7 @@ from homeassistant.core import (
 )
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv, device_registry as dr
-import voluptuous as vol
+import probatio
 
 from .const import (
     CONF_PERSON,
@@ -30,39 +30,47 @@ ATTR_USER = "user"
 ATTR_FINGER = "finger"
 ATTR_FINGER_ID = "finger_id"
 
-_READER = {vol.Optional(ATTR_READER): cv.string}
+_READER = {probatio.Optional(ATTR_READER): cv.string}
 
-ENROLL_SCHEMA = vol.Schema(
+ENROLL_SCHEMA = probatio.Schema(
     {
         **_READER,
-        vol.Required(ATTR_USER): cv.string,
-        vol.Required(ATTR_FINGER): vol.In(FINGERS),
-        vol.Optional("num_scans", default=2): vol.All(vol.Coerce(int), vol.Range(1, 6)),
-        vol.Optional("timeout", default=ENROLL_TIMEOUT): vol.All(
-            vol.Coerce(int), vol.Range(10, 300)
+        probatio.Required(ATTR_USER): cv.string,
+        probatio.Required(ATTR_FINGER): probatio.In(FINGERS),
+        probatio.Optional("num_scans", default=2): probatio.All(
+            probatio.Coerce(int), probatio.Range(1, 6)
+        ),
+        probatio.Optional("timeout", default=ENROLL_TIMEOUT): probatio.All(
+            probatio.Coerce(int), probatio.Range(10, 300)
         ),
     }
 )
-DELETE_SCHEMA = vol.All(
-    vol.Schema(
+DELETE_SCHEMA = probatio.All(
+    probatio.Schema(
         {
             **_READER,
-            vol.Optional(ATTR_USER): cv.string,
-            vol.Optional(ATTR_FINGER): vol.In(FINGERS),
-            vol.Optional(ATTR_FINGER_ID): vol.All(vol.Coerce(int), vol.Range(min=0)),
+            probatio.Optional(ATTR_USER): cv.string,
+            probatio.Optional(ATTR_FINGER): probatio.In(FINGERS),
+            probatio.Optional(ATTR_FINGER_ID): probatio.All(
+                probatio.Coerce(int), probatio.Range(min=0)
+            ),
         }
     ),
     cv.has_at_least_one_key(ATTR_FINGER_ID, ATTR_USER),
 )
-DELETE_ALL_SCHEMA = vol.Schema({**_READER, vol.Required("confirm"): True})
-READER_SCHEMA = vol.Schema(_READER)
-LED_SCHEMA = vol.Schema(
+DELETE_ALL_SCHEMA = probatio.Schema({**_READER, probatio.Required("confirm"): True})
+READER_SCHEMA = probatio.Schema(_READER)
+LED_SCHEMA = probatio.Schema(
     {
         **_READER,
-        vol.Required("state"): vol.In(LED_STATES),
-        vol.Optional("color", default="blue"): vol.In(LED_COLORS),
-        vol.Optional("speed", default=100): vol.All(vol.Coerce(int), vol.Range(0, 255)),
-        vol.Optional("count", default=0): vol.All(vol.Coerce(int), vol.Range(0, 255)),
+        probatio.Optional("state", default="flashing"): probatio.In(LED_STATES),
+        probatio.Optional("color", default="blue"): probatio.In(LED_COLORS),
+        probatio.Optional("speed", default=100): probatio.All(
+            probatio.Coerce(int), probatio.Range(0, 255)
+        ),
+        probatio.Optional("count", default=0): probatio.All(
+            probatio.Coerce(int), probatio.Range(0, 255)
+        ),
     }
 )
 
@@ -89,8 +97,9 @@ def _get_reader(hass: HomeAssistant, call: ServiceCall) -> FingerprintReader:
         return loaded[0].runtime_data
     device = dr.async_get(hass).async_get(device_id)
     if device is not None:
+        # The reader device, or one of its user devices.
         for entry in loaded:
-            if entry.entry_id in device.config_entries:
+            if device.config_entry_id == entry.entry_id:
                 return entry.runtime_data
     raise _error("unknown_reader", reader=device_id)
 

@@ -3,9 +3,13 @@
     "step": {
       "user": {
         "title": "Pick the ESP",
-        "description": "Select the ESPHome device the fingerprint reader is wired to.",
+        "description": "Select the ESPHome device the fingerprint reader is wired to, and name the reader.",
         "data": {
-          "device": "ESPHome device"
+          "device": "ESPHome device",
+          "name": "Reader name"
+        },
+        "data_description": {
+          "name": "Shown in Home Assistant instead of the ESP's name, e.g. \"Front door\"."
         }
       },
       "actions": {
@@ -217,6 +221,18 @@
             }
           }
         }
+      },
+      "user_fingerprint": {
+        "name": "Fingerprint",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "matched": "Matched",
+              "enrolled": "Enrolled",
+              "enrollment_failed": "Enrollment failed"
+            }
+          }
+        }
       }
     },
     "sensor": {
@@ -241,6 +257,22 @@
           "right_ring": "Right ring",
           "right_little": "Right little"
         }
+      },
+      "user_enrolled": {
+        "name": "Enrolled fingers",
+        "unit_of_measurement": "fingers"
+      },
+      "user_fingers": {
+        "name": "Fingers"
+      },
+      "user_last_scan": {
+        "name": "Last scan"
+      },
+      "finger_slot": {
+        "name": "Slot"
+      },
+      "finger_last_match": {
+        "name": "Last match"
       }
     }
   },
@@ -415,6 +447,116 @@
         "count": {
           "name": "Count",
           "description": "Repetitions, 0 = infinite."
+        }
+      }
+    }
+  },
+  "device": {
+    "left_thumb": {
+      "name": "Left thumb"
+    },
+    "left_index": {
+      "name": "Left index"
+    },
+    "left_middle": {
+      "name": "Left middle"
+    },
+    "left_ring": {
+      "name": "Left ring"
+    },
+    "left_little": {
+      "name": "Left little"
+    },
+    "right_thumb": {
+      "name": "Right thumb"
+    },
+    "right_index": {
+      "name": "Right index"
+    },
+    "right_middle": {
+      "name": "Right middle"
+    },
+    "right_ring": {
+      "name": "Right ring"
+    },
+    "right_little": {
+      "name": "Right little"
+    }
+  },
+  "triggers": {
+    "matched": {
+      "name": "Fingerprint matched",
+      "description": "Triggers when an enrolled user's finger is recognized.",
+      "fields": {
+        "users": {
+          "name": "Users",
+          "description": "Only these users. Leave empty for any user."
+        },
+        "fingers": {
+          "name": "Fingers",
+          "description": "Only these fingers. Leave empty for any finger."
+        },
+        "readers": {
+          "name": "Readers",
+          "description": "Only these readers. Leave empty for any reader."
+        }
+      }
+    },
+    "unknown_finger": {
+      "name": "Unknown finger",
+      "description": "Triggers when a finger isn't recognized, or matches a fingerprint not assigned to a user.",
+      "fields": {
+        "readers": {
+          "name": "Readers",
+          "description": "Only these readers. Leave empty for any reader."
+        }
+      }
+    },
+    "enrolled": {
+      "name": "Finger enrolled",
+      "description": "Triggers when a finger has been enrolled.",
+      "fields": {
+        "users": {
+          "name": "Users",
+          "description": "Only these users. Leave empty for any user."
+        },
+        "fingers": {
+          "name": "Fingers",
+          "description": "Only these fingers. Leave empty for any finger."
+        },
+        "readers": {
+          "name": "Readers",
+          "description": "Only these readers. Leave empty for any reader."
+        }
+      }
+    },
+    "enrollment_failed": {
+      "name": "Enrollment failed",
+      "description": "Triggers when enrolling a finger fails.",
+      "fields": {
+        "users": {
+          "name": "Users",
+          "description": "Only these users. Leave empty for any user."
+        },
+        "readers": {
+          "name": "Readers",
+          "description": "Only these readers. Leave empty for any reader."
+        }
+      }
+    }
+  },
+  "conditions": {
+    "scanned_by": {
+      "name": "Fingerprint scanned by",
+      "description": "Tests whether the fingerprint scan that started the automation came from one of these users and/or fingers. False when the automation wasn't started by a Fingerprinted trigger, or the finger has no user.",
+      "fields": {
+        "users": {
+          "name": "Users",
+          "description": "Any of these users. Leave empty for any user."
+        },
+        "fingers": {
+          "name": "Fingers",
+          "description": "Any of these fingers. Leave empty for any finger."
         }
       }
     }

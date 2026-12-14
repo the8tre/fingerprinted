@@ -19,11 +19,11 @@ from custom_components.fingerprinted.const import (
 from .conftest import FakeFingerprintReader
 from .fake_esp import load_captured_events
 
-SCAN = "event.d1_mini_finger_fingerprint_reader_scan"
-ENROLLMENT = "event.d1_mini_finger_fingerprint_reader_enrollment"
-LAST_USER = "sensor.d1_mini_finger_fingerprint_reader_last_user"
-LAST_FINGER = "sensor.d1_mini_finger_fingerprint_reader_last_finger"
-ENROLLED = "sensor.d1_mini_finger_fingerprint_reader_enrolled_fingers"
+SCAN = "event.fingerprint_reader_scan"
+ENROLLMENT = "event.fingerprint_reader_enrollment"
+LAST_USER = "sensor.fingerprint_reader_last_user"
+LAST_FINGER = "sensor.fingerprint_reader_last_finger"
+ENROLLED = "sensor.fingerprint_reader_enrolled_fingers"
 
 
 def _alice(entry):
@@ -225,6 +225,16 @@ async def test_led_control(
     assert esp.led == {"state": 2, "color": 1, "speed": 100, "count": 2}
 
 
+async def test_led_control_defaults(
+    hass: HomeAssistant, esp: FakeFingerprintReader, loaded
+) -> None:
+    """Only a color is needed: state defaults to flashing."""
+    await hass.services.async_call(
+        DOMAIN, "led_control", {"color": "green", "count": 3}, blocking=True
+    )
+    assert esp.led == {"state": 2, "color": 4, "speed": 100, "count": 3}
+
+
 async def test_delete_all(
     hass: HomeAssistant, esp: FakeFingerprintReader, loaded
 ) -> None:
@@ -253,3 +263,23 @@ async def test_enroll_skips_slot_seen_with_unknown_print(
         return_response=True,
     )
     assert resp["finger_id"] == 2
+
+
+async def test_reader_targeted_by_device(
+    hass: HomeAssistant, esp: FakeFingerprintReader, loaded
+) -> None:
+    """`reader` accepts the reader device; a foreign device is rejected."""
+    await hass.services.async_call(
+        DOMAIN,
+        "led_control",
+        {"reader": loaded.runtime_data.device_id, "state": "always_on"},
+        blocking=True,
+    )
+    assert esp.led["state"] == 3
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            DOMAIN,
+            "led_control",
+            {"reader": esp.device_id, "state": "always_on"},
+            blocking=True,
+        )

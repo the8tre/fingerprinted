@@ -1,0 +1,48 @@
+.users: &users
+  selector:
+    device:
+      multiple: true
+      filter:
+        - integration: fingerprinted
+          model: Fingerprint user
+.fingers: &fingers
+  selector:
+    select:
+      multiple: true
+      translation_key: finger
+      options:
+        - left_thumb
+        - left_index
+        - left_middle
+        - left_ring
+        - left_little
+        - right_thumb
+        - right_index
+        - right_middle
+        - right_ring
+        - right_little
+.readers: &readers
+  selector:
+    device:
+      multiple: true
+      filter:
+        - integration: fingerprinted
+          model: Fingerprint reader
+
+matched:
+  fields:
+    users: *users
+    fingers: *fingers
+    readers: *readers
+unknown_finger:
+  fields:
+    readers: *readers
+enrolled:
+  fields:
+    users: *users
+    fingers: *fingers
+    readers: *readers
+enrollment_failed:
+  fields:
+    users: *users
+    readers: *readers

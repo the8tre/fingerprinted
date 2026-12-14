@@ -10,7 +10,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import device_registry as dr, issue_registry as ir
 
 from .const import (
     ACTION_CANCEL_ENROLL,
@@ -179,7 +179,44 @@ class FingerprintReader:
                 )
         for slot in new:
             ir.async_delete_issue(self.hass, DOMAIN, self._issue_id(slot))
+        self.async_sync_devices()
         self._notify("mapping", {})
+
+    @callback
+    def async_sync_devices(self) -> None:
+        """One device per user, with a child device per enrolled finger."""
+        dev_reg = dr.async_get(self.hass)
+        entry_id = self.entry.entry_id
+        for sub in self.users():
+            user_device = dev_reg.async_get_or_create(
+                config_entry_id=entry_id,
+                config_subentry_id=sub.subentry_id,
+                identifiers={(DOMAIN, sub.subentry_id)},
+                name=sub.title,
+                manufacturer="Fingerprinted",
+                model="Fingerprint user",
+                via_device_id=self.device_id,
+            )
+            fingers = sub.data.get(CONF_FINGERS, {})
+            wanted = {finger_identifier(sub.subentry_id, f) for f in fingers}
+            for child in dr.async_entries_for_parent_device(dev_reg, user_device.id):
+                if not child.identifiers & wanted:
+                    dev_reg.async_remove_device(child.id)
+            for finger in fingers:
+                dev_reg.async_get_or_create_child(
+                    config_entry_id=entry_id,
+                    config_subentry_id=sub.subentry_id,
+                    identifiers={finger_identifier(sub.subentry_id, finger)},
+                    parent_device_id=user_device.id,
+                    translation_key=finger,
+                )
+
+    def user_device_id(self, subentry_id: str) -> str | None:
+        """Device id of a user."""
+        device = dr.async_get(self.hass).async_get_device_by_identifier(
+            (DOMAIN, subentry_id), self.entry.entry_id
+        )
+        return device.id if device else None
 
     async def _async_safe_delete(self, slot: int) -> None:
         try:
@@ -453,6 +490,11 @@ class FingerprintReader:
         await self.hass.services.async_call(
             ESPHOME_DOMAIN, service, data, blocking=True
         )
+
+
+def finger_identifier(subentry_id: str, finger: str) -> tuple[str, str]:
+    """Device identifier of a user's finger."""
+    return (DOMAIN, f"{subentry_id}_{finger}")
 
 
 def _int(value: Any) -> int | None:

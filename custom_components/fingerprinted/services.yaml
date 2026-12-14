@@ -3,7 +3,9 @@ enroll:
     reader: &reader
       selector:
         device:
-          integration: fingerprinted
+          filter:
+            - integration: fingerprinted
+              model: Fingerprint reader
     user:
       required: true
       example: "person.alice"
@@ -80,7 +82,7 @@ led_control:
   fields:
     reader: *reader
     state:
-      required: true
+      default: flashing
       selector:
         select:
           translation_key: led_state

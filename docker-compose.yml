@@ -22,4 +22,7 @@ services:
     volumes:
       - ./esphome:/config
     command: ["run", "fake-reader.yaml", "--no-logs"]
+    # The image's healthcheck probes the dashboard, which isn't running here.
+    healthcheck:
+      disable: true
     restart: "no"

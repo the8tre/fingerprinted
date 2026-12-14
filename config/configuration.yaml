@@ -14,3 +14,8 @@ logger:
 
 # https://www.home-assistant.io/integrations/debugpy
 debugpy:
+
+# UI editors save here
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml

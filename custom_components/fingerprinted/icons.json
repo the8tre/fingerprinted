@@ -6,6 +6,9 @@
       },
       "enrollment": {
         "default": "mdi:account-plus"
+      },
+      "user_fingerprint": {
+        "default": "mdi:fingerprint"
       }
     },
     "sensor": {
@@ -17,6 +20,21 @@
       },
       "last_finger": {
         "default": "mdi:hand-back-left"
+      },
+      "user_enrolled": {
+        "default": "mdi:fingerprint"
+      },
+      "user_fingers": {
+        "default": "mdi:hand-back-left"
+      },
+      "user_last_scan": {
+        "default": "mdi:clock-check-outline"
+      },
+      "finger_slot": {
+        "default": "mdi:fingerprint"
+      },
+      "finger_last_match": {
+        "default": "mdi:fingerprint"
       }
     }
   },
@@ -35,6 +53,25 @@
     },
     "led_control": {
       "service": "mdi:led-on"
+    }
+  },
+  "triggers": {
+    "matched": {
+      "trigger": "mdi:fingerprint"
+    },
+    "unknown_finger": {
+      "trigger": "mdi:fingerprint-off"
+    },
+    "enrolled": {
+      "trigger": "mdi:account-plus"
+    },
+    "enrollment_failed": {
+      "trigger": "mdi:alert-circle-outline"
+    }
+  },
+  "conditions": {
+    "scanned_by": {
+      "condition": "mdi:fingerprint"
     }
   }
 }

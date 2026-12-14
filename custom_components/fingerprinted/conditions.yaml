@@ -1,0 +1,25 @@
+scanned_by:
+  fields:
+    users:
+      selector:
+        device:
+          multiple: true
+          filter:
+            - integration: fingerprinted
+              model: Fingerprint user
+    fingers:
+      selector:
+        select:
+          multiple: true
+          translation_key: finger
+          options:
+            - left_thumb
+            - left_index
+            - left_middle
+            - left_ring
+            - left_little
+            - right_thumb
+            - right_index
+            - right_middle
+            - right_ring
+            - right_little

@@ -35,7 +35,9 @@ The raw `esphome.*` events still fire, so existing automations keep working.
 
 **Settings → Devices & services → Add integration → Fingerprinted**
 
-1. **Pick the ESP.** ESPHome devices are listed, best match first.
+1. **Pick the ESP and name the reader.** ESPHome devices are listed, best match
+   first. The reader name (default "Fingerprint reader") is used for its device
+   and entities, e.g. `event.fingerprint_reader_scan`.
 2. **Map actions.** Each reader action (enroll, cancel enroll, delete, delete all,
    LED control) is matched to one of the ESP's API actions. Guesses are prefilled,
    for example `rgb` → LED control. Set the reader capacity (R503: 200, R307: 1000).
@@ -61,6 +63,8 @@ If an unknown slot matches, a repair issue tells you to assign it.
 
 ## Entities
 
+### Reader device
+
 | Entity | Description |
 |---|---|
 | `event.<reader>_scan` | `matched` / `unmatched`. Attributes: `user_name`, `person_entity_id`, `user_id`, `finger`, `finger_id`, `confidence` |
@@ -68,6 +72,26 @@ If an unknown slot matches, a repair issue tells you to assign it.
 | `sensor.<reader>_last_user` | Last matched user |
 | `sensor.<reader>_last_finger` | Last matched finger |
 | `sensor.<reader>_enrolled_fingers` | Number of mapped fingerprints |
+
+### User devices
+
+Each user is a device, connected via the reader. Adding, renaming or removing
+a user updates its device right away.
+
+| Entity | Description |
+|---|---|
+| `event.<user>_fingerprint` | This user's events only: `matched`, `enrolled`, `enrollment_failed`. Attributes: `finger`, `finger_id`, `confidence` |
+| `sensor.<user>_enrolled_fingers` | Number of enrolled fingers. Attributes: finger → slot (e.g. `right_index: 3`) |
+| `sensor.<user>_fingers` | Readable list, e.g. `Left thumb, Right index` |
+| `sensor.<user>_last_scan` | When the user's finger last matched (kept across restarts) |
+
+Each enrolled finger is a child device of its user ("Right index", …), added on
+enroll and removed with the finger:
+
+| Entity | Description |
+|---|---|
+| Slot (diagnostic) | Slot (`finger_id`) of the finger on the reader |
+| Last match | When this finger last matched, with its `confidence` |
 
 ## Actions
 
@@ -81,23 +105,32 @@ If an unknown slot matches, a repair issue tells you to assign it.
 | `fingerprinted.delete_all` | `confirm: true` |
 | `fingerprinted.led_control` | `state`, `color`, `speed`, `count` (aura LED readers only) |
 
-## Example automation
+## Automation triggers
 
-Unlock the door when Alice's finger matches (event entities, HA 2026.12+ `event.received`):
+Automations don't need to know about the reader or its entities. Use the
+Fingerprinted triggers (automation editor → Add trigger → Fingerprinted):
+
+| Trigger | Fires when | Options (all optional) |
+|---|---|---|
+| `fingerprinted.matched` | An enrolled user's finger is recognized | `users`, `fingers`, `readers` |
+| `fingerprinted.unknown_finger` | A finger isn't recognized, or matches a print not assigned to a user | `readers` |
+| `fingerprinted.enrolled` | A finger has been enrolled | `users`, `fingers`, `readers` |
+| `fingerprinted.enrollment_failed` | Enrolling a finger fails | `users`, `readers` |
+
+`users` takes user devices in the editor. In YAML it also accepts a person
+(`person.alice`) or a user name. `readers` takes reader devices.
+
+The trigger data has `trigger.user_name`, `trigger.person_entity_id`,
+`trigger.user_id`, `trigger.finger`, `trigger.finger_id`, `trigger.confidence`
+and `trigger.reader_device_id`, so actions don't have to read entity attributes.
 
 ```yaml
+# Unlock when Alice's finger matches, on any reader
 triggers:
-  - trigger: event.received
-    target:
-      entity_id: event.d1_mini_finger_fingerprint_reader_scan
+  - trigger: fingerprinted.matched
     options:
-      event_type:
-        - matched
-conditions:
-  - condition: state
-    entity_id: event.d1_mini_finger_fingerprint_reader_scan
-    attribute: person_entity_id
-    state: person.alice
+      users:
+        - person.alice
 actions:
   - action: lock.unlock
     target:
@@ -105,8 +138,77 @@ actions:
 mode: single
 ```
 
-On older releases use a `state` trigger on the event entity and check the
-`event_type` attribute, or an `event` trigger on `fingerprinted_event`.
+```yaml
+# Notify on unknown fingers
+triggers:
+  - trigger: fingerprinted.unknown_finger
+actions:
+  - action: notify.notify
+    data:
+      message: >
+        Unknown finger on the reader
+        {{ '(slot ' ~ trigger.finger_id ~ ')' if trigger.finger_id is not none }}
+mode: queued
+```
+
+## Automation condition
+
+`fingerprinted.scanned_by` (automation editor → Add condition → Fingerprinted)
+checks the scan that started the automation against `users` and/or
+`fingers`, both optional and taking the same values as the triggers. With
+both set, the scan must match both. It's false for scans without a user, and
+when the automation wasn't started by a Fingerprinted trigger (or an event
+trigger on `fingerprinted_event`).
+
+It lets one trigger branch per user or finger, without templates:
+
+```yaml
+# Bob any time (left little finger also raises an alert),
+# Alice on Tuesday mornings only, everyone else gets a red LED
+triggers:
+  - trigger: fingerprinted.matched
+actions:
+  - choose:
+      - conditions:
+          - condition: fingerprinted.scanned_by
+            options:
+              users: [person.bob]
+              fingers: [left_little]
+        sequence:
+          - action: notify.notify
+            data:
+              message: Bob used the panic finger
+          - action: lock.unlock
+            target:
+              entity_id: lock.front_door
+      - conditions:
+          - condition: fingerprinted.scanned_by
+            options:
+              users: [person.bob]
+        sequence:
+          - action: lock.unlock
+            target:
+              entity_id: lock.front_door
+      - conditions:
+          - condition: fingerprinted.scanned_by
+            options:
+              users: [person.alice]
+          - condition: time
+            weekday: tue
+            after: "06:00:00"
+            before: "12:00:00"
+        sequence:
+          - action: lock.unlock
+            target:
+              entity_id: lock.front_door
+    default:
+      - action: fingerprinted.led_control
+        data:
+          state: flashing
+          color: red
+          count: 3
+mode: queued
+```
 
 ## Development
 

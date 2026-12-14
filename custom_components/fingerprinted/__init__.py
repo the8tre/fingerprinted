@@ -5,7 +5,11 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import config_validation as cv, device_registry as dr
+from homeassistant.helpers import (
+    config_validation as cv,
+    device_registry as dr,
+    translation,
+)
 from homeassistant.helpers.typing import ConfigType
 
 from .const import CONF_ESPHOME_DEVICE_ID, DOMAIN, LOGGER
@@ -39,7 +43,7 @@ async def async_setup_entry(
     device = dev_reg.async_get_or_create(
         config_entry_id=entry.entry_id,
         identifiers={(DOMAIN, entry.entry_id)},
-        name=f"{entry.title} fingerprint reader",
+        name=entry.title,
         manufacturer="Fingerprinted",
         model="Fingerprint reader",
         via_device_id=esp.id if esp else None,
@@ -49,6 +53,11 @@ async def async_setup_entry(
         hass, entry, device_id=device.id, options_snapshot=dict(entry.options)
     )
     entry.runtime_data = reader
+    # Finger device names are translated (device.<finger>.name).
+    await translation.async_get_translations(
+        hass, hass.config.language, "device", {DOMAIN}
+    )
+    reader.async_sync_devices()
     for unsub in reader.async_start():
         entry.async_on_unload(unsub)
     entry.async_on_unload(reader.async_stop)

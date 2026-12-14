@@ -72,7 +72,7 @@ def reader_entry(esp: FakeFingerprintReader) -> MockConfigEntry:
     """Configured reader with one user (Alice, right index in slot 3)."""
     return MockConfigEntry(
         domain=DOMAIN,
-        title="d1-mini-finger",
+        title="Fingerprint reader",
         unique_id=esp.device_id,
         data={
             CONF_ESPHOME_ENTRY_ID: esp.entry.entry_id,

@@ -8,6 +8,7 @@ from typing import Final
 LOGGER: Logger = getLogger(__package__)
 
 DOMAIN: Final = "fingerprinted"
+DEFAULT_NAME: Final = "Fingerprint reader"
 ESPHOME_DOMAIN: Final = "esphome"
 
 SUBENTRY_USER: Final = "user"

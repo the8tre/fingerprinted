@@ -14,7 +14,7 @@ from homeassistant.config_entries import (
     OptionsFlow,
     SubentryFlowResult,
 )
-from homeassistant.const import MATCH_ALL
+from homeassistant.const import CONF_NAME, MATCH_ALL
 from homeassistant.core import Event, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.selector import (
@@ -30,7 +30,7 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
     TextSelector,
 )
-import voluptuous as vol
+import probatio
 
 from . import const
 from .const import (
@@ -46,6 +46,7 @@ from .const import (
     CONF_PERSON,
     CONF_USER_NAME,
     DEFAULT_CAPACITY,
+    DEFAULT_NAME,
     DOMAIN,
     EVENT_KINDS,
     EVENT_REQUIRED_KEYS,
@@ -135,15 +136,19 @@ class _MappingSteps:
             SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN)
         )
         schema = {
-            vol.Required(kind, default=self._actions.get(kind) or NOT_MAPPED): selector
+            probatio.Required(
+                kind, default=self._actions.get(kind) or NOT_MAPPED
+            ): selector
             for kind in ACTION_KINDS
         }
-        schema[vol.Required(CONF_CAPACITY, default=self._capacity)] = NumberSelector(
-            NumberSelectorConfig(min=1, max=3000, mode=NumberSelectorMode.BOX)
+        schema[probatio.Required(CONF_CAPACITY, default=self._capacity)] = (
+            NumberSelector(
+                NumberSelectorConfig(min=1, max=3000, mode=NumberSelectorMode.BOX)
+            )
         )
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="actions",
-            data_schema=vol.Schema(schema),
+            data_schema=probatio.Schema(schema),
             errors=errors,
             description_placeholders={
                 "services": ", ".join(services) or "none",
@@ -170,15 +175,15 @@ class _MappingSteps:
 
     def _show_events_form(self, errors: dict[str, str]) -> Any:
         schema: dict[Any, Any] = {
-            vol.Optional(
+            probatio.Optional(
                 kind, description={"suggested_value": self._events.get(kind)}
             ): TextSelector()
             for kind in EVENT_KINDS
         }
-        schema[vol.Required(CONF_LISTEN, default=False)] = BooleanSelector()
+        schema[probatio.Required(CONF_LISTEN, default=False)] = BooleanSelector()
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="events",
-            data_schema=vol.Schema(schema),
+            data_schema=probatio.Schema(schema),
             errors=errors,
             description_placeholders={"prefix": self._device_name.replace("-", "_")},
         )
@@ -249,14 +254,14 @@ class _MappingSteps:
             options = [NOT_MAPPED, *names]
             if current not in options:
                 options.append(current)
-            schema[vol.Required(kind, default=default)] = SelectSelector(
+            schema[probatio.Required(kind, default=default)] = SelectSelector(
                 SelectSelectorConfig(
                     options=options, custom_value=True, mode=SelectSelectorMode.DROPDOWN
                 )
             )
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id="pick_events",
-            data_schema=vol.Schema(schema),
+            data_schema=probatio.Schema(schema),
             description_placeholders={
                 "captured": "\n".join(
                     f"- `{n}` ({', '.join(sorted(self._captured[n])) or 'no data'})"
@@ -313,7 +318,7 @@ class FingerprintedConfigFlow(_MappingSteps, ConfigFlow, domain=DOMAIN):
             cand = self._candidates[user_input[CONF_DEVICE]]
             await self.async_set_unique_id(cand.device_id)
             self._abort_if_unique_id_configured()
-            self._title = cand.title
+            self._title = str(user_input.get(CONF_NAME) or DEFAULT_NAME).strip()
             self._device_name = cand.device_name
             self._esphome_device_id = cand.device_id
             self._esphome_entry_id = cand.entry_id
@@ -329,15 +334,16 @@ class FingerprintedConfigFlow(_MappingSteps, ConfigFlow, domain=DOMAIN):
         ]
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema(
+            data_schema=probatio.Schema(
                 {
-                    vol.Required(
+                    probatio.Required(
                         CONF_DEVICE, default=options[0]["value"]
                     ): SelectSelector(
                         SelectSelectorConfig(
                             options=options, mode=SelectSelectorMode.LIST
                         )
-                    )
+                    ),
+                    probatio.Required(CONF_NAME, default=DEFAULT_NAME): TextSelector(),
                 }
             ),
         )
@@ -419,12 +425,12 @@ class UserSubentryFlow(ConfigSubentryFlow):
                     )
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema(
+            data_schema=probatio.Schema(
                 {
-                    vol.Optional(CONF_PERSON): EntitySelector(
+                    probatio.Optional(CONF_PERSON): EntitySelector(
                         EntitySelectorConfig(domain="person")
                     ),
-                    vol.Optional(CONF_USER_NAME): TextSelector(),
+                    probatio.Optional(CONF_USER_NAME): TextSelector(),
                 }
             ),
             errors=errors,
@@ -467,10 +473,10 @@ class UserSubentryFlow(ConfigSubentryFlow):
             return await self.async_step_enroll_progress()
         return self.async_show_form(
             step_id="enroll_finger",
-            data_schema=vol.Schema(
+            data_schema=probatio.Schema(
                 {
-                    vol.Required("finger"): _finger_selector(),
-                    vol.Required("num_scans", default=2): NumberSelector(
+                    probatio.Required("finger"): _finger_selector(),
+                    probatio.Required("num_scans", default=2): NumberSelector(
                         NumberSelectorConfig(
                             min=1, max=6, mode=NumberSelectorMode.SLIDER
                         )
@@ -553,14 +559,14 @@ class UserSubentryFlow(ConfigSubentryFlow):
                 return self.async_abort(reason="assigned")
         return self.async_show_form(
             step_id="assign_slot",
-            data_schema=vol.Schema(
+            data_schema=probatio.Schema(
                 {
-                    vol.Required("slot"): NumberSelector(
+                    probatio.Required("slot"): NumberSelector(
                         NumberSelectorConfig(
                             min=0, max=reader.capacity, mode=NumberSelectorMode.BOX
                         )
                     ),
-                    vol.Required("finger"): _finger_selector(),
+                    probatio.Required("finger"): _finger_selector(),
                 }
             ),
             errors=errors,
@@ -584,8 +590,8 @@ class UserSubentryFlow(ConfigSubentryFlow):
             )
         return self.async_show_form(
             step_id="remove_finger",
-            data_schema=vol.Schema(
-                {vol.Required("finger"): _finger_selector(list(fingers))}
+            data_schema=probatio.Schema(
+                {probatio.Required("finger"): _finger_selector(list(fingers))}
             ),
         )
 
@@ -601,7 +607,7 @@ class UserSubentryFlow(ConfigSubentryFlow):
             )
         return self.async_show_form(
             step_id="rename",
-            data_schema=vol.Schema(
-                {vol.Required(CONF_USER_NAME, default=sub.title): TextSelector()}
+            data_schema=probatio.Schema(
+                {probatio.Required(CONF_USER_NAME, default=sub.title): TextSelector()}
             ),
         )
