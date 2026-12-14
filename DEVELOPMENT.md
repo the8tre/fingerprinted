@@ -47,7 +47,7 @@ Fingerprinted needs an ESP running `fingerprint_grow` that is already added to
 the ESPHome integration of this dev instance.
 
 1. Go to **Settings → Devices & services → Add integration → ESPHome** and
-   enter the ESP's IP address (e.g. `192.168.1.65`, port 6053) and its API
+   enter the ESP's IP address (e.g. `192.168.1.50`, port 6053) and its API
    encryption key. With Docker Desktop, the container reaches your LAN.
 2. Go to **Add integration → Fingerprinted**, pick the ESP, and check the
    proposed action and event mapping.
