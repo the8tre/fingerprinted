@@ -1,0 +1,170 @@
+"""Actions exposed by Fingerprinted."""
+
+from __future__ import annotations
+
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import config_validation as cv, device_registry as dr
+import voluptuous as vol
+
+from .const import (
+    CONF_PERSON,
+    CONF_USER_NAME,
+    DOMAIN,
+    ENROLL_TIMEOUT,
+    FINGERS,
+    LED_COLORS,
+    LED_STATES,
+)
+from .reader import FingerprintReader
+
+ATTR_READER = "reader"
+ATTR_USER = "user"
+ATTR_FINGER = "finger"
+ATTR_FINGER_ID = "finger_id"
+
+_READER = {vol.Optional(ATTR_READER): cv.string}
+
+ENROLL_SCHEMA = vol.Schema(
+    {
+        **_READER,
+        vol.Required(ATTR_USER): cv.string,
+        vol.Required(ATTR_FINGER): vol.In(FINGERS),
+        vol.Optional("num_scans", default=2): vol.All(vol.Coerce(int), vol.Range(1, 6)),
+        vol.Optional("timeout", default=ENROLL_TIMEOUT): vol.All(
+            vol.Coerce(int), vol.Range(10, 300)
+        ),
+    }
+)
+DELETE_SCHEMA = vol.All(
+    vol.Schema(
+        {
+            **_READER,
+            vol.Optional(ATTR_USER): cv.string,
+            vol.Optional(ATTR_FINGER): vol.In(FINGERS),
+            vol.Optional(ATTR_FINGER_ID): vol.All(vol.Coerce(int), vol.Range(min=0)),
+        }
+    ),
+    cv.has_at_least_one_key(ATTR_FINGER_ID, ATTR_USER),
+)
+DELETE_ALL_SCHEMA = vol.Schema({**_READER, vol.Required("confirm"): True})
+READER_SCHEMA = vol.Schema(_READER)
+LED_SCHEMA = vol.Schema(
+    {
+        **_READER,
+        vol.Required("state"): vol.In(LED_STATES),
+        vol.Optional("color", default="blue"): vol.In(LED_COLORS),
+        vol.Optional("speed", default=100): vol.All(vol.Coerce(int), vol.Range(0, 255)),
+        vol.Optional("count", default=0): vol.All(vol.Coerce(int), vol.Range(0, 255)),
+    }
+)
+
+
+def _error(key: str, **placeholders: str) -> ServiceValidationError:
+    return ServiceValidationError(
+        translation_domain=DOMAIN,
+        translation_key=key,
+        translation_placeholders=placeholders or None,
+    )
+
+
+@callback
+def _get_reader(hass: HomeAssistant, call: ServiceCall) -> FingerprintReader:
+    """Resolve the reader (device id) targeted by a call."""
+    loaded = [
+        e
+        for e in hass.config_entries.async_entries(DOMAIN)
+        if e.state is ConfigEntryState.LOADED
+    ]
+    if (device_id := call.data.get(ATTR_READER)) is None:
+        if len(loaded) != 1:
+            raise _error("reader_required")
+        return loaded[0].runtime_data
+    device = dr.async_get(hass).async_get(device_id)
+    if device is not None:
+        for entry in loaded:
+            if entry.entry_id in device.config_entries:
+                return entry.runtime_data
+    raise _error("unknown_reader", reader=device_id)
+
+
+def _find_user(reader: FingerprintReader, user: str) -> str:
+    """Resolve a user by subentry id, person entity id or name."""
+    wanted = user.casefold()
+    for sub in reader.users():
+        if wanted in (
+            sub.subentry_id.casefold(),
+            sub.title.casefold(),
+            str(sub.data.get(CONF_USER_NAME, "")).casefold(),
+            str(sub.data.get(CONF_PERSON) or "").casefold(),
+        ):
+            return sub.subentry_id
+    raise _error("unknown_user")
+
+
+@callback
+def async_setup_services(hass: HomeAssistant) -> None:
+    """Register Fingerprinted actions."""
+
+    async def enroll(call: ServiceCall) -> ServiceResponse:
+        reader = _get_reader(hass, call)
+        subentry_id = _find_user(reader, call.data[ATTR_USER])
+        slot = await reader.async_enroll(
+            subentry_id,
+            call.data[ATTR_FINGER],
+            call.data["num_scans"],
+            call.data["timeout"],
+        )
+        return {ATTR_FINGER_ID: slot}
+
+    async def cancel_enroll(call: ServiceCall) -> None:
+        await _get_reader(hass, call).async_cancel_enroll()
+
+    async def delete(call: ServiceCall) -> None:
+        reader = _get_reader(hass, call)
+        if (slot := call.data.get(ATTR_FINGER_ID)) is None:
+            if ATTR_FINGER not in call.data:
+                raise _error("finger_required")
+            subentry_id = _find_user(reader, call.data[ATTR_USER])
+            slot = next(
+                (
+                    s
+                    for s, m in reader.index.items()
+                    if m.subentry_id == subentry_id
+                    and m.finger == call.data[ATTR_FINGER]
+                ),
+                None,
+            )
+            if slot is None:
+                raise _error("finger_not_enrolled")
+        await reader.async_delete_slot(slot)
+
+    async def delete_all(call: ServiceCall) -> None:
+        await _get_reader(hass, call).async_delete_all()
+
+    async def led_control(call: ServiceCall) -> None:
+        await _get_reader(hass, call).async_led(
+            LED_STATES[call.data["state"]],
+            LED_COLORS[call.data["color"]],
+            call.data["speed"],
+            call.data["count"],
+        )
+
+    hass.services.async_register(
+        DOMAIN,
+        "enroll",
+        enroll,
+        ENROLL_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(DOMAIN, "cancel_enroll", cancel_enroll, READER_SCHEMA)
+    hass.services.async_register(DOMAIN, "delete", delete, DELETE_SCHEMA)
+    hass.services.async_register(DOMAIN, "delete_all", delete_all, DELETE_ALL_SCHEMA)
+    hass.services.async_register(DOMAIN, "led_control", led_control, LED_SCHEMA)

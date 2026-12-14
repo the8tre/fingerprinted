@@ -1,0 +1,607 @@
+"""Config, options and user subentry flows for Fingerprinted."""
+
+from __future__ import annotations
+
+import asyncio
+from typing import Any
+
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigEntryState,
+    ConfigFlow,
+    ConfigFlowResult,
+    ConfigSubentryFlow,
+    OptionsFlow,
+    SubentryFlowResult,
+)
+from homeassistant.const import MATCH_ALL
+from homeassistant.core import Event, callback
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.selector import (
+    BooleanSelector,
+    EntitySelector,
+    EntitySelectorConfig,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+    SelectOptionDict,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+    TextSelector,
+)
+import voluptuous as vol
+
+from . import const
+from .const import (
+    ACTION_KINDS,
+    CONF_ACTIONS,
+    CONF_CAPACITY,
+    CONF_DEVICE_NAME,
+    CONF_ESPHOME_DEVICE_ID,
+    CONF_ESPHOME_ENTRY_ID,
+    CONF_EVENTS,
+    CONF_FINGERS,
+    CONF_KIND,
+    CONF_PERSON,
+    CONF_USER_NAME,
+    DEFAULT_CAPACITY,
+    DOMAIN,
+    EVENT_KINDS,
+    EVENT_REQUIRED_KEYS,
+    FINGERS,
+    KIND_NAME,
+    KIND_PERSON,
+    SUBENTRY_USER,
+)
+from .discovery import (
+    Candidate,
+    async_candidates,
+    default_events,
+    guess_actions,
+    guess_event_kind,
+    missing_params,
+    node_services,
+)
+
+NOT_MAPPED = "-"
+CONF_DEVICE = "device"
+CONF_LISTEN = "listen"
+
+
+def _finger_selector(fingers: list[str] | tuple[str, ...] = FINGERS) -> SelectSelector:
+    return SelectSelector(
+        SelectSelectorConfig(
+            options=list(fingers),
+            translation_key="finger",
+            mode=SelectSelectorMode.DROPDOWN,
+        )
+    )
+
+
+class _MappingSteps:
+    """Action/event mapping steps shared by the config and options flows."""
+
+    hass: Any
+    _device_name: str
+    _esphome_device_id: str
+    _actions: dict[str, str | None]
+    _events: dict[str, str]
+    _capacity: int
+    _captured: dict[str, set[str]]
+    _listen_task: asyncio.Task[None] | None = None
+
+    async def _async_finish(self) -> Any:
+        raise NotImplementedError
+
+    def _mapping(self) -> dict[str, Any]:
+        return {
+            CONF_ACTIONS: self._actions,
+            CONF_EVENTS: self._events,
+            CONF_CAPACITY: self._capacity,
+        }
+
+    # -- actions -----------------------------------------------------
+
+    async def async_step_actions(self, user_input: dict[str, Any] | None = None) -> Any:
+        """Map ESP API services to logical actions."""
+        errors: dict[str, str] = {}
+        missing: list[str] = []
+        if user_input is not None:
+            actions = {
+                kind: None
+                if user_input.get(kind, NOT_MAPPED) == NOT_MAPPED
+                else user_input[kind]
+                for kind in ACTION_KINDS
+            }
+            for kind, service in actions.items():
+                if service and (
+                    params := missing_params(
+                        self.hass, self._device_name, kind, service
+                    )
+                ):
+                    errors[kind] = "missing_params"
+                    missing.append(f"{service}: {', '.join(params)}")
+            if not errors:
+                self._actions = actions
+                self._capacity = int(user_input[CONF_CAPACITY])
+                return await self.async_step_events()
+
+        services = node_services(self.hass, self._device_name)
+        options = [SelectOptionDict(value=NOT_MAPPED, label="— not mapped —")] + [
+            SelectOptionDict(value=s, label=s) for s in services
+        ]
+        selector = SelectSelector(
+            SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN)
+        )
+        schema = {
+            vol.Required(kind, default=self._actions.get(kind) or NOT_MAPPED): selector
+            for kind in ACTION_KINDS
+        }
+        schema[vol.Required(CONF_CAPACITY, default=self._capacity)] = NumberSelector(
+            NumberSelectorConfig(min=1, max=3000, mode=NumberSelectorMode.BOX)
+        )
+        return self.async_show_form(  # type: ignore[attr-defined]
+            step_id="actions",
+            data_schema=vol.Schema(schema),
+            errors=errors,
+            description_placeholders={
+                "services": ", ".join(services) or "none",
+                "missing": "; ".join(missing),
+            },
+        )
+
+    # -- events ------------------------------------------------------
+
+    async def async_step_events(self, user_input: dict[str, Any] | None = None) -> Any:
+        """Enter (or capture) the ESP event names."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            events = {k: str(user_input.get(k) or "").strip() for k in EVENT_KINDS}
+            for kind, name in events.items():
+                if name and not name.startswith("esphome."):
+                    errors[kind] = "invalid_event"
+            if not errors:
+                self._events = events
+                if user_input.get(CONF_LISTEN):
+                    return await self.async_step_listen()
+                return await self._async_finish()
+        return self._show_events_form(errors)
+
+    def _show_events_form(self, errors: dict[str, str]) -> Any:
+        schema: dict[Any, Any] = {
+            vol.Optional(
+                kind, description={"suggested_value": self._events.get(kind)}
+            ): TextSelector()
+            for kind in EVENT_KINDS
+        }
+        schema[vol.Required(CONF_LISTEN, default=False)] = BooleanSelector()
+        return self.async_show_form(  # type: ignore[attr-defined]
+            step_id="events",
+            data_schema=vol.Schema(schema),
+            errors=errors,
+            description_placeholders={"prefix": self._device_name.replace("-", "_")},
+        )
+
+    async def async_step_listen(self, user_input: dict[str, Any] | None = None) -> Any:
+        """Capture ESP events while the user touches the reader."""
+        if self._listen_task is None:
+            self._captured = {}
+            self._listen_task = self.hass.async_create_task(self._async_listen())
+        if not self._listen_task.done():
+            return self.async_show_progress(  # type: ignore[attr-defined]
+                step_id="listen",
+                progress_action="listen",
+                description_placeholders={"seconds": str(const.LISTEN_SECONDS)},
+                progress_task=self._listen_task,
+            )
+        self._listen_task = None
+        return self.async_show_progress_done(next_step_id="pick_events")  # type: ignore[attr-defined]
+
+    async def _async_listen(self) -> None:
+        @callback
+        def _capture(event: Event) -> None:
+            if (
+                event.event_type.startswith("esphome.")
+                and event.data.get("device_id") == self._esphome_device_id
+            ):
+                self._captured.setdefault(event.event_type, set()).update(
+                    k for k in event.data if k != "device_id"
+                )
+
+        unsub = self.hass.bus.async_listen(MATCH_ALL, _capture)
+        try:
+            await asyncio.sleep(const.LISTEN_SECONDS)
+        finally:
+            unsub()
+
+    async def async_step_pick_events(
+        self, user_input: dict[str, Any] | None = None
+    ) -> Any:
+        """Assign captured ESP events to logical events."""
+        if not self._captured:
+            return self._show_events_form({"base": "nothing_captured"})
+        if user_input is not None:
+            self._events = {
+                k: "" if user_input.get(k, NOT_MAPPED) == NOT_MAPPED else user_input[k]
+                for k in EVENT_KINDS
+            }
+            return await self._async_finish()
+
+        names = sorted(self._captured)
+        guesses = {guess_event_kind(n): n for n in names}
+        warnings = []
+        for name in names:
+            kind = guess_event_kind(name)
+            if kind and (
+                lack := [
+                    k
+                    for k in EVENT_REQUIRED_KEYS[kind]
+                    if k not in self._captured[name]
+                ]
+            ):
+                warnings.append(f"{name} lacks {', '.join(lack)}")
+
+        schema = {}
+        for kind in EVENT_KINDS:
+            current = self._events.get(kind) or NOT_MAPPED
+            default = guesses.get(kind) or current
+            options = [NOT_MAPPED, *names]
+            if current not in options:
+                options.append(current)
+            schema[vol.Required(kind, default=default)] = SelectSelector(
+                SelectSelectorConfig(
+                    options=options, custom_value=True, mode=SelectSelectorMode.DROPDOWN
+                )
+            )
+        return self.async_show_form(  # type: ignore[attr-defined]
+            step_id="pick_events",
+            data_schema=vol.Schema(schema),
+            description_placeholders={
+                "captured": "\n".join(
+                    f"- `{n}` ({', '.join(sorted(self._captured[n])) or 'no data'})"
+                    for n in names
+                ),
+                "warnings": "\n".join(f"- {w}" for w in warnings) or "none",
+            },
+        )
+
+
+class FingerprintedConfigFlow(_MappingSteps, ConfigFlow, domain=DOMAIN):
+    """Add a fingerprint reader attached to an ESPHome device."""
+
+    VERSION = 1
+
+    def __init__(self) -> None:
+        """Initialize the flow."""
+        self._candidates: dict[str, Candidate] = {}
+        self._capacity = DEFAULT_CAPACITY
+        self._actions = {}
+        self._events = {}
+        self._captured = {}
+        self._title = ""
+        self._esphome_entry_id = ""
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        """Re-map actions and events."""
+        return FingerprintedOptionsFlow()
+
+    @classmethod
+    @callback
+    def async_get_supported_subentry_types(
+        cls, config_entry: ConfigEntry
+    ) -> dict[str, type[ConfigSubentryFlow]]:
+        """Users are subentries."""
+        return {SUBENTRY_USER: UserSubentryFlow}
+
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick the ESPHome device the reader is attached to."""
+        configured = {e.unique_id for e in self._async_current_entries()}
+        self._candidates = {
+            c.device_id: c
+            for c in async_candidates(self.hass)
+            if c.device_id not in configured
+        }
+        if not self._candidates:
+            return self.async_abort(reason="no_devices")
+
+        if user_input is not None:
+            cand = self._candidates[user_input[CONF_DEVICE]]
+            await self.async_set_unique_id(cand.device_id)
+            self._abort_if_unique_id_configured()
+            self._title = cand.title
+            self._device_name = cand.device_name
+            self._esphome_device_id = cand.device_id
+            self._esphome_entry_id = cand.entry_id
+            self._actions = guess_actions(cand.services)
+            self._events = default_events(cand.device_name)
+            return await self.async_step_actions()
+
+        options = [
+            SelectOptionDict(
+                value=c.device_id, label=f"{c.title} ({c.score}/5 reader actions)"
+            )
+            for c in self._candidates.values()
+        ]
+        return self.async_show_form(
+            step_id="user",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_DEVICE, default=options[0]["value"]
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=options, mode=SelectSelectorMode.LIST
+                        )
+                    )
+                }
+            ),
+        )
+
+    async def _async_finish(self) -> ConfigFlowResult:
+        return self.async_create_entry(
+            title=self._title,
+            data={
+                CONF_ESPHOME_ENTRY_ID: self._esphome_entry_id,
+                CONF_ESPHOME_DEVICE_ID: self._esphome_device_id,
+                CONF_DEVICE_NAME: self._device_name,
+            },
+            options=self._mapping(),
+        )
+
+
+class FingerprintedOptionsFlow(_MappingSteps, OptionsFlow):
+    """Edit the action/event mapping of a reader."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Start from the current mapping."""
+        entry = self.config_entry
+        self._device_name = entry.data[CONF_DEVICE_NAME]
+        self._esphome_device_id = entry.data[CONF_ESPHOME_DEVICE_ID]
+        self._actions = dict(entry.options.get(CONF_ACTIONS, {}))
+        self._events = dict(entry.options.get(CONF_EVENTS, {}))
+        self._capacity = int(entry.options.get(CONF_CAPACITY, DEFAULT_CAPACITY))
+        self._captured = {}
+        return await self.async_step_actions()
+
+    async def _async_finish(self) -> ConfigFlowResult:
+        return self.async_create_entry(data=self._mapping())
+
+
+class UserSubentryFlow(ConfigSubentryFlow):
+    """Add a user and manage their fingers."""
+
+    def __init__(self) -> None:
+        """Initialize."""
+        self._finger = ""
+        self._num_scans = 2
+        self._task: asyncio.Task[int] | None = None
+        self._slot: int | None = None
+        self._error = ""
+
+    # -- add ---------------------------------------------------------
+
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Add a user: an HA person or a plain name."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            person = user_input.get(CONF_PERSON)
+            name = str(user_input.get(CONF_USER_NAME) or "").strip()
+            if person and not name and (state := self.hass.states.get(person)):
+                name = state.name
+            if not name:
+                errors["base"] = "name_required"
+            else:
+                unique_id = person or f"name:{name.casefold()}"
+                if any(
+                    s.unique_id == unique_id
+                    for s in self._get_entry().subentries.values()
+                ):
+                    errors["base"] = "already_configured"
+                else:
+                    return self.async_create_entry(
+                        title=name,
+                        unique_id=unique_id,
+                        data={
+                            CONF_KIND: KIND_PERSON if person else KIND_NAME,
+                            CONF_PERSON: person,
+                            CONF_USER_NAME: name,
+                            CONF_FINGERS: {},
+                        },
+                    )
+        return self.async_show_form(
+            step_id="user",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(CONF_PERSON): EntitySelector(
+                        EntitySelectorConfig(domain="person")
+                    ),
+                    vol.Optional(CONF_USER_NAME): TextSelector(),
+                }
+            ),
+            errors=errors,
+        )
+
+    # -- manage ------------------------------------------------------
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Pick what to manage."""
+        return self.async_show_menu(
+            step_id="reconfigure",
+            menu_options=["enroll_finger", "assign_slot", "remove_finger", "rename"],
+            description_placeholders={"fingers": self._fingers_text()},
+        )
+
+    def _fingers(self) -> dict[str, int]:
+        return dict(self._get_reconfigure_subentry().data.get(CONF_FINGERS, {}))
+
+    def _fingers_text(self) -> str:
+        fingers = self._fingers()
+        return ", ".join(f"{f} (#{s})" for f, s in fingers.items()) or "none"
+
+    def _reader(self) -> Any:
+        entry = self._get_entry()
+        if entry.state is not ConfigEntryState.LOADED:
+            return None
+        return entry.runtime_data
+
+    async def async_step_enroll_finger(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Choose the finger to enroll."""
+        if self._reader() is None:
+            return self.async_abort(reason="not_loaded")
+        if user_input is not None:
+            self._finger = user_input["finger"]
+            self._num_scans = int(user_input["num_scans"])
+            return await self.async_step_enroll_progress()
+        return self.async_show_form(
+            step_id="enroll_finger",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("finger"): _finger_selector(),
+                    vol.Required("num_scans", default=2): NumberSelector(
+                        NumberSelectorConfig(
+                            min=1, max=6, mode=NumberSelectorMode.SLIDER
+                        )
+                    ),
+                }
+            ),
+            description_placeholders={"fingers": self._fingers_text()},
+        )
+
+    async def async_step_enroll_progress(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Wait for the reader while the user scans the finger."""
+        reader = self._reader()
+        if reader is None:
+            return self.async_abort(reason="not_loaded")
+        if self._task is None:
+            num = self._num_scans
+            self._task = self.hass.async_create_task(
+                reader.async_enroll(
+                    self._get_reconfigure_subentry().subentry_id,
+                    self._finger,
+                    num,
+                    on_scan=lambda scans: self.async_update_progress(
+                        min(scans / num, 1)
+                    ),
+                )
+            )
+        if not self._task.done():
+            return self.async_show_progress(
+                step_id="enroll_progress",
+                progress_action="enroll",
+                description_placeholders={"num_scans": str(self._num_scans)},
+                progress_task=self._task,
+            )
+        try:
+            self._slot = self._task.result()
+        except HomeAssistantError as err:
+            self._error = str(err)
+            return self.async_show_progress_done(next_step_id="enroll_failed")
+        finally:
+            self._task = None
+        return self.async_show_progress_done(next_step_id="enroll_done")
+
+    async def async_step_enroll_done(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Enrollment succeeded."""
+        return self.async_abort(
+            reason="enrolled",
+            description_placeholders={"finger": self._finger, "slot": str(self._slot)},
+        )
+
+    async def async_step_enroll_failed(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Enrollment failed."""
+        return self.async_abort(
+            reason="enroll_failed", description_placeholders={"error": self._error}
+        )
+
+    async def async_step_assign_slot(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Map a slot already enrolled on the reader."""
+        reader = self._reader()
+        if reader is None:
+            return self.async_abort(reason="not_loaded")
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            slot = int(user_input["slot"])
+            if slot in reader.index:
+                errors["slot"] = "slot_in_use"
+            else:
+                reader.async_assign(
+                    self._get_reconfigure_subentry().subentry_id,
+                    user_input["finger"],
+                    slot,
+                )
+                return self.async_abort(reason="assigned")
+        return self.async_show_form(
+            step_id="assign_slot",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("slot"): NumberSelector(
+                        NumberSelectorConfig(
+                            min=0, max=reader.capacity, mode=NumberSelectorMode.BOX
+                        )
+                    ),
+                    vol.Required("finger"): _finger_selector(),
+                }
+            ),
+            errors=errors,
+        )
+
+    async def async_step_remove_finger(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Remove a finger (also deleted on the reader)."""
+        fingers = self._fingers()
+        if not fingers:
+            return self.async_abort(reason="no_fingers")
+        if user_input is not None:
+            fingers.pop(user_input["finger"], None)
+            sub = self._get_reconfigure_subentry()
+            return self.async_update_and_abort(
+                self._get_entry(),
+                sub,
+                data_updates={CONF_FINGERS: fingers},
+                reason="removed",
+            )
+        return self.async_show_form(
+            step_id="remove_finger",
+            data_schema=vol.Schema(
+                {vol.Required("finger"): _finger_selector(list(fingers))}
+            ),
+        )
+
+    async def async_step_rename(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Rename the user."""
+        sub = self._get_reconfigure_subentry()
+        if user_input is not None:
+            name = user_input[CONF_USER_NAME].strip()
+            return self.async_update_and_abort(
+                self._get_entry(), sub, title=name, data_updates={CONF_USER_NAME: name}
+            )
+        return self.async_show_form(
+            step_id="rename",
+            data_schema=vol.Schema(
+                {vol.Required(CONF_USER_NAME, default=sub.title): TextSelector()}
+            ),
+        )

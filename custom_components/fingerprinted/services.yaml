@@ -1,0 +1,118 @@
+enroll:
+  fields:
+    reader: &reader
+      selector:
+        device:
+          integration: fingerprinted
+    user:
+      required: true
+      example: "person.alice"
+      selector:
+        text:
+    finger:
+      required: true
+      selector:
+        select:
+          translation_key: finger
+          options:
+            - left_thumb
+            - left_index
+            - left_middle
+            - left_ring
+            - left_little
+            - right_thumb
+            - right_index
+            - right_middle
+            - right_ring
+            - right_little
+    num_scans:
+      default: 2
+      selector:
+        number:
+          min: 1
+          max: 6
+    timeout:
+      default: 60
+      selector:
+        number:
+          min: 10
+          max: 300
+          unit_of_measurement: s
+cancel_enroll:
+  fields:
+    reader: *reader
+delete:
+  fields:
+    reader: *reader
+    user:
+      example: "person.alice"
+      selector:
+        text:
+    finger:
+      selector:
+        select:
+          translation_key: finger
+          options:
+            - left_thumb
+            - left_index
+            - left_middle
+            - left_ring
+            - left_little
+            - right_thumb
+            - right_index
+            - right_middle
+            - right_ring
+            - right_little
+    finger_id:
+      selector:
+        number:
+          min: 0
+          max: 3000
+          mode: box
+delete_all:
+  fields:
+    reader: *reader
+    confirm:
+      required: true
+      selector:
+        boolean:
+led_control:
+  fields:
+    reader: *reader
+    state:
+      required: true
+      selector:
+        select:
+          translation_key: led_state
+          options:
+            - breathing
+            - flashing
+            - always_on
+            - always_off
+            - gradual_on
+            - gradual_off
+    color:
+      default: blue
+      selector:
+        select:
+          translation_key: led_color
+          options:
+            - red
+            - blue
+            - purple
+            - green
+            - yellow
+            - cyan
+            - white
+    speed:
+      default: 100
+      selector:
+        number:
+          min: 0
+          max: 255
+    count:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 255

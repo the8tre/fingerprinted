@@ -1,0 +1,17 @@
+{
+  "domain": "fingerprinted",
+  "name": "Fingerprinted",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/OWNER/fingerprinted",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/OWNER/fingerprinted/issues",
+  "requirements": [],
+  "after_dependencies": [
+    "esphome",
+    "person"
+  ],
+  "version": "0.1.0"
+}

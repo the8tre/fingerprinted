@@ -1,0 +1,25 @@
+# Local Home Assistant for development: `scripts/develop` or `docker compose up`
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:${HA_VERSION:-2026.12.2}
+    container_name: ha-fingerprinted-dev
+    ports:
+      - "${HA_PORT:-8124}:8123"
+      - "${DEBUGPY_PORT:-5679}:5678" # debugpy
+    volumes:
+      - ./config:/config
+      - ./custom_components/fingerprinted:/config/custom_components/fingerprinted
+    environment:
+      - TZ=Europe/Paris
+    restart: "no"
+
+  # Fake fingerprint reader (ESPHome host platform): docker compose --profile fake up
+  fake-reader:
+    image: ghcr.io/esphome/esphome:${ESPHOME_VERSION:-stable}
+    container_name: fingerprinted-fake-reader
+    profiles: [fake]
+    working_dir: /config
+    volumes:
+      - ./esphome:/config
+    command: ["run", "fake-reader.yaml", "--no-logs"]
+    restart: "no"

@@ -1,0 +1,40 @@
+{
+  "entity": {
+    "event": {
+      "scan": {
+        "default": "mdi:fingerprint"
+      },
+      "enrollment": {
+        "default": "mdi:account-plus"
+      }
+    },
+    "sensor": {
+      "enrolled": {
+        "default": "mdi:counter"
+      },
+      "last_user": {
+        "default": "mdi:account"
+      },
+      "last_finger": {
+        "default": "mdi:hand-back-left"
+      }
+    }
+  },
+  "services": {
+    "enroll": {
+      "service": "mdi:fingerprint"
+    },
+    "cancel_enroll": {
+      "service": "mdi:cancel"
+    },
+    "delete": {
+      "service": "mdi:delete"
+    },
+    "delete_all": {
+      "service": "mdi:delete-sweep"
+    },
+    "led_control": {
+      "service": "mdi:led-on"
+    }
+  }
+}

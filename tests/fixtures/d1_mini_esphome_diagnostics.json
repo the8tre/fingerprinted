@@ -1,0 +1,216 @@
+{
+  "data": {
+    "config": {
+      "domain": "esphome",
+      "title": "d1-mini-finger",
+      "version": 1,
+      "minor_version": 1,
+      "source": "zeroconf",
+      "unique_id": "00:00:00:00:00:01",
+      "data": {
+        "device_name": "esphome-web-a20d7c",
+        "host": "192.0.2.10",
+        "port": 6053,
+        "noise_psk": "**REDACTED**",
+        "password": ""
+      },
+      "options": {
+        "allow_service_calls": false
+      }
+    },
+    "storage_data": {
+      "device_info": {
+        "name": "esphome-web-a20d7c",
+        "friendly_name": "d1-mini-finger",
+        "model": "esp01_1m",
+        "manufacturer": "Espressif",
+        "esphome_version": "2025.7.3",
+        "compilation_time": "Jul 25 2025, 16:53:19",
+        "has_deep_sleep": false,
+        "api_encryption_supported": true,
+        "mac_address": "**REDACTED**"
+      },
+      "services": [
+        {
+          "name": "enroll",
+          "args": [
+            {
+              "name": "finger_id",
+              "type": 1,
+              "description": "",
+              "example": "",
+              "optional": false,
+              "default_value": ""
+            },
+            {
+              "name": "num_scans",
+              "type": 1,
+              "description": "",
+              "example": "",
+              "optional": false,
+              "default_value": ""
+            }
+          ],
+          "supports_response": 0,
+          "description": ""
+        },
+        {
+          "name": "cancel_enroll",
+          "args": [],
+          "supports_response": 0,
+          "description": ""
+        },
+        {
+          "name": "delete",
+          "args": [
+            {
+              "name": "finger_id",
+              "type": 1,
+              "description": "",
+              "example": "",
+              "optional": false,
+              "default_value": ""
+            }
+          ],
+          "supports_response": 0,
+          "description": ""
+        },
+        {
+          "name": "delete_all",
+          "args": [],
+          "supports_response": 0,
+          "description": ""
+        },
+        {
+          "name": "rgb",
+          "args": [
+            {
+              "name": "state",
+              "type": 1,
+              "description": "",
+              "example": "",
+              "optional": false,
+              "default_value": ""
+            },
+            {
+              "name": "speed",
+              "type": 1,
+              "description": "",
+              "example": "",
+              "optional": false,
+              "default_value": ""
+            },
+            {
+              "name": "color",
+              "type": 1,
+              "description": "",
+              "example": "",
+              "optional": false,
+              "default_value": ""
+            },
+            {
+              "name": "count",
+              "type": 1,
+              "description": "",
+              "example": "",
+              "optional": false,
+              "default_value": ""
+            }
+          ],
+          "supports_response": 0,
+          "description": ""
+        }
+      ],
+      "sensor": [
+        {
+          "object_id": "fingerprint_count",
+          "name": "Fingerprint Count",
+          "disabled_by_default": false,
+          "icon": "mdi:fingerprint",
+          "entity_category": 2,
+          "device_id": 0,
+          "device_class": "",
+          "unit_of_measurement": "",
+          "accuracy_decimals": 0,
+          "force_update": false,
+          "state_class": 0,
+          "legacy_last_reset_type": 0
+        },
+        {
+          "object_id": "fingerprint_status",
+          "name": "Fingerprint Status",
+          "disabled_by_default": false,
+          "icon": "",
+          "entity_category": 2,
+          "device_id": 0,
+          "device_class": "",
+          "unit_of_measurement": "",
+          "accuracy_decimals": 0,
+          "force_update": false,
+          "state_class": 0,
+          "legacy_last_reset_type": 0
+        },
+        {
+          "object_id": "fingerprint_capacity",
+          "name": "Fingerprint Capacity",
+          "disabled_by_default": false,
+          "icon": "mdi:database",
+          "entity_category": 2,
+          "device_id": 0,
+          "device_class": "",
+          "unit_of_measurement": "",
+          "accuracy_decimals": 0,
+          "force_update": false,
+          "state_class": 0,
+          "legacy_last_reset_type": 0
+        },
+        {
+          "object_id": "fingerprint_security_level",
+          "name": "Fingerprint Security Level",
+          "disabled_by_default": false,
+          "icon": "mdi:security",
+          "entity_category": 2,
+          "device_id": 0,
+          "device_class": "",
+          "unit_of_measurement": "",
+          "accuracy_decimals": 0,
+          "force_update": false,
+          "state_class": 0,
+          "legacy_last_reset_type": 0
+        },
+        {
+          "object_id": "fingerprint_last_finger_id",
+          "name": "Fingerprint Last Finger ID",
+          "disabled_by_default": false,
+          "icon": "mdi:account",
+          "entity_category": 2,
+          "device_id": 0,
+          "device_class": "",
+          "unit_of_measurement": "",
+          "accuracy_decimals": 0,
+          "force_update": false,
+          "state_class": 0,
+          "legacy_last_reset_type": 0
+        },
+        {
+          "object_id": "fingerprint_last_confidence",
+          "name": "Fingerprint Last Confidence",
+          "disabled_by_default": false,
+          "icon": "mdi:account-check",
+          "entity_category": 2,
+          "device_id": 0,
+          "device_class": "",
+          "unit_of_measurement": "",
+          "accuracy_decimals": 0,
+          "force_update": false,
+          "state_class": 0,
+          "legacy_last_reset_type": 0
+        }
+      ],
+      "api_version": {
+        "major": 1,
+        "minor": 10
+      }
+    }
+  }
+}

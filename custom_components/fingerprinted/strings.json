@@ -1,0 +1,422 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pick the ESP",
+        "description": "Select the ESPHome device the fingerprint reader is wired to.",
+        "data": {
+          "device": "ESPHome device"
+        }
+      },
+      "actions": {
+        "title": "Map reader actions",
+        "description": "Pick the ESPHome API service that implements each action. Services found on this device: {services}.\n\n{missing}",
+        "data": {
+          "enroll": "Enroll",
+          "cancel_enroll": "Cancel enrollment",
+          "delete": "Delete",
+          "delete_all": "Delete all",
+          "led_control": "LED control",
+          "capacity": "Reader capacity (slots)"
+        },
+        "data_description": {
+          "capacity": "R503: 200, R307/ZFM-20: 1000. Used to pick free slots."
+        }
+      },
+      "events": {
+        "title": "Map reader events",
+        "description": "Enter the event names your ESP YAML fires with `homeassistant.event`. Defaults follow `esphome.{prefix}_` + event name. Leave a field empty if the ESP doesn't send it.",
+        "data": {
+          "matched": "Finger matched",
+          "unmatched": "Finger not matched",
+          "enrollment_scan": "Enrollment scan",
+          "enrollment_done": "Enrollment done",
+          "enrollment_failed": "Enrollment failed",
+          "listen": "Capture events from the reader now"
+        },
+        "data_description": {
+          "listen": "Listen for the reader's events, then pick from what was received. Touch the sensor (with an enrolled and an unknown finger) while listening."
+        }
+      },
+      "pick_events": {
+        "title": "Assign captured events",
+        "description": "Received from the reader:\n{captured}\n\nWarnings: {warnings}",
+        "data": {
+          "matched": "Finger matched",
+          "unmatched": "Finger not matched",
+          "enrollment_scan": "Enrollment scan",
+          "enrollment_done": "Enrollment done",
+          "enrollment_failed": "Enrollment failed"
+        }
+      }
+    },
+    "error": {
+      "missing_params": "This service lacks required parameters ({missing}).",
+      "invalid_event": "ESPHome event names start with `esphome.`.",
+      "nothing_captured": "No event was received from this device. Check the ESP YAML, or enter names manually."
+    },
+    "progress": {
+      "listen": "Listening for {seconds} seconds. Touch the fingerprint sensor now."
+    },
+    "abort": {
+      "already_configured": "This reader is already configured.",
+      "no_devices": "No unconfigured ESPHome device found. Add the ESP to the ESPHome integration first."
+    }
+  },
+  "options": {
+    "step": {
+      "actions": {
+        "title": "Map reader actions",
+        "description": "Pick the ESPHome API service that implements each action. Services found on this device: {services}.\n\n{missing}",
+        "data": {
+          "enroll": "Enroll",
+          "cancel_enroll": "Cancel enrollment",
+          "delete": "Delete",
+          "delete_all": "Delete all",
+          "led_control": "LED control",
+          "capacity": "Reader capacity (slots)"
+        },
+        "data_description": {
+          "capacity": "R503: 200, R307/ZFM-20: 1000. Used to pick free slots."
+        }
+      },
+      "events": {
+        "title": "Map reader events",
+        "description": "Enter the event names your ESP YAML fires with `homeassistant.event`. Defaults follow `esphome.{prefix}_` + event name. Leave a field empty if the ESP doesn't send it.",
+        "data": {
+          "matched": "Finger matched",
+          "unmatched": "Finger not matched",
+          "enrollment_scan": "Enrollment scan",
+          "enrollment_done": "Enrollment done",
+          "enrollment_failed": "Enrollment failed",
+          "listen": "Capture events from the reader now"
+        },
+        "data_description": {
+          "listen": "Listen for the reader's events, then pick from what was received. Touch the sensor (with an enrolled and an unknown finger) while listening."
+        }
+      },
+      "pick_events": {
+        "title": "Assign captured events",
+        "description": "Received from the reader:\n{captured}\n\nWarnings: {warnings}",
+        "data": {
+          "matched": "Finger matched",
+          "unmatched": "Finger not matched",
+          "enrollment_scan": "Enrollment scan",
+          "enrollment_done": "Enrollment done",
+          "enrollment_failed": "Enrollment failed"
+        }
+      }
+    },
+    "error": {
+      "missing_params": "This service lacks required parameters ({missing}).",
+      "invalid_event": "ESPHome event names start with `esphome.`.",
+      "nothing_captured": "No event was received from this device. Check the ESP YAML, or enter names manually."
+    },
+    "progress": {
+      "listen": "Listening for {seconds} seconds. Touch the fingerprint sensor now."
+    }
+  },
+  "config_subentries": {
+    "user": {
+      "entry_type": "User",
+      "initiate_flow": {
+        "user": "Add user",
+        "reconfigure": "Manage fingers"
+      },
+      "step": {
+        "user": {
+          "title": "Add user",
+          "description": "Link a person, or enter a plain name.",
+          "data": {
+            "person_entity_id": "Person",
+            "name": "Name"
+          },
+          "data_description": {
+            "name": "Optional when a person is selected."
+          }
+        },
+        "reconfigure": {
+          "title": "Manage fingers",
+          "description": "Enrolled: {fingers}",
+          "menu_options": {
+            "enroll_finger": "Enroll a finger",
+            "assign_slot": "Assign an existing slot",
+            "remove_finger": "Remove a finger",
+            "rename": "Rename"
+          }
+        },
+        "enroll_finger": {
+          "title": "Enroll a finger",
+          "description": "Enrolled: {fingers}. Re-enrolling a finger replaces it.",
+          "data": {
+            "finger": "Finger",
+            "num_scans": "Number of scans"
+          }
+        },
+        "assign_slot": {
+          "title": "Assign an existing slot",
+          "description": "Map a slot enrolled outside Home Assistant to a finger.",
+          "data": {
+            "slot": "Slot (finger_id)",
+            "finger": "Finger"
+          }
+        },
+        "remove_finger": {
+          "title": "Remove a finger",
+          "description": "The fingerprint is also deleted from the reader.",
+          "data": {
+            "finger": "Finger"
+          }
+        },
+        "rename": {
+          "title": "Rename",
+          "data": {
+            "name": "Name"
+          }
+        }
+      },
+      "progress": {
+        "enroll": "Place the finger on the reader {num_scans} time(s), lifting it between scans."
+      },
+      "error": {
+        "name_required": "Select a person or enter a name.",
+        "already_configured": "This user already exists.",
+        "slot_in_use": "This slot is already assigned."
+      },
+      "abort": {
+        "not_loaded": "The reader is not loaded.",
+        "enrolled": "{finger} enrolled in slot {slot}.",
+        "enroll_failed": "Enrollment failed: {error}",
+        "assigned": "Slot assigned.",
+        "removed": "Finger removed.",
+        "no_fingers": "This user has no enrolled finger."
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "scan": {
+        "name": "Scan",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "matched": "Matched",
+              "unmatched": "Not matched"
+            }
+          }
+        }
+      },
+      "enrollment": {
+        "name": "Enrollment",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "scan": "Scan",
+              "done": "Done",
+              "failed": "Failed"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "enrolled": {
+        "name": "Enrolled fingers",
+        "unit_of_measurement": "fingers"
+      },
+      "last_user": {
+        "name": "Last user"
+      },
+      "last_finger": {
+        "name": "Last finger",
+        "state": {
+          "left_thumb": "Left thumb",
+          "left_index": "Left index",
+          "left_middle": "Left middle",
+          "left_ring": "Left ring",
+          "left_little": "Left little",
+          "right_thumb": "Right thumb",
+          "right_index": "Right index",
+          "right_middle": "Right middle",
+          "right_ring": "Right ring",
+          "right_little": "Right little"
+        }
+      }
+    }
+  },
+  "selector": {
+    "finger": {
+      "options": {
+        "left_thumb": "Left thumb",
+        "left_index": "Left index",
+        "left_middle": "Left middle",
+        "left_ring": "Left ring",
+        "left_little": "Left little",
+        "right_thumb": "Right thumb",
+        "right_index": "Right index",
+        "right_middle": "Right middle",
+        "right_ring": "Right ring",
+        "right_little": "Right little"
+      }
+    },
+    "led_state": {
+      "options": {
+        "breathing": "Breathing",
+        "flashing": "Flashing",
+        "always_on": "Always on",
+        "always_off": "Always off",
+        "gradual_on": "Gradual on",
+        "gradual_off": "Gradual off"
+      }
+    },
+    "led_color": {
+      "options": {
+        "red": "Red",
+        "blue": "Blue",
+        "purple": "Purple",
+        "green": "Green",
+        "yellow": "Yellow",
+        "cyan": "Cyan",
+        "white": "White"
+      }
+    }
+  },
+  "issues": {
+    "unknown_slot": {
+      "title": "Unassigned fingerprint on {reader}",
+      "description": "Slot {slot} matched but isn't linked to a user. Open the integration, pick a user → Manage fingers → Assign an existing slot."
+    }
+  },
+  "exceptions": {
+    "reader_full": {
+      "message": "No free slot left on the reader."
+    },
+    "enroll_events_missing": {
+      "message": "The enrollment done event is not mapped; enrollment can't be tracked."
+    },
+    "unknown_user": {
+      "message": "Unknown user."
+    },
+    "enroll_in_progress": {
+      "message": "An enrollment is already running."
+    },
+    "action_not_mapped": {
+      "message": "The {action} action is not mapped to an ESP service."
+    },
+    "esp_unavailable": {
+      "message": "ESP service {service} is not available (device offline?)."
+    },
+    "reader_required": {
+      "message": "Several readers are configured; select one."
+    },
+    "unknown_reader": {
+      "message": "{reader} is not a fingerprint reader."
+    },
+    "finger_required": {
+      "message": "Give a finger_id, or a user and a finger."
+    },
+    "finger_not_enrolled": {
+      "message": "This finger isn't enrolled."
+    }
+  },
+  "services": {
+    "enroll": {
+      "name": "Enroll finger",
+      "description": "Enroll a user's finger on a free slot and wait for completion.",
+      "fields": {
+        "reader": {
+          "name": "Reader",
+          "description": "Fingerprint reader device. Optional with a single reader."
+        },
+        "user": {
+          "name": "User",
+          "description": "User name, person entity ID or subentry ID."
+        },
+        "finger": {
+          "name": "Finger",
+          "description": "Finger to enroll."
+        },
+        "num_scans": {
+          "name": "Scans",
+          "description": "Number of scans."
+        },
+        "timeout": {
+          "name": "Timeout",
+          "description": "Max wait for the enrollment."
+        }
+      }
+    },
+    "cancel_enroll": {
+      "name": "Cancel enrollment",
+      "description": "Cancel the running enrollment.",
+      "fields": {
+        "reader": {
+          "name": "Reader",
+          "description": "Fingerprint reader device."
+        }
+      }
+    },
+    "delete": {
+      "name": "Delete finger",
+      "description": "Delete a finger from the reader and its mapping.",
+      "fields": {
+        "reader": {
+          "name": "Reader",
+          "description": "Fingerprint reader device."
+        },
+        "user": {
+          "name": "User",
+          "description": "User name, person entity ID or subentry ID."
+        },
+        "finger": {
+          "name": "Finger",
+          "description": "Finger of the user."
+        },
+        "finger_id": {
+          "name": "Slot",
+          "description": "Raw slot (finger_id), instead of user and finger."
+        }
+      }
+    },
+    "delete_all": {
+      "name": "Delete all fingers",
+      "description": "Wipe every fingerprint from the reader and all mappings.",
+      "fields": {
+        "reader": {
+          "name": "Reader",
+          "description": "Fingerprint reader device."
+        },
+        "confirm": {
+          "name": "Confirm",
+          "description": "Must be on."
+        }
+      }
+    },
+    "led_control": {
+      "name": "LED control",
+      "description": "Drive the aura LED (R503 and similar).",
+      "fields": {
+        "reader": {
+          "name": "Reader",
+          "description": "Fingerprint reader device."
+        },
+        "state": {
+          "name": "State",
+          "description": "LED effect."
+        },
+        "color": {
+          "name": "Color",
+          "description": "LED color."
+        },
+        "speed": {
+          "name": "Speed",
+          "description": "Effect speed (0-255)."
+        },
+        "count": {
+          "name": "Count",
+          "description": "Repetitions, 0 = infinite."
+        }
+      }
+    }
+  }
+}

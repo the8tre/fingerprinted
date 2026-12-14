@@ -1,0 +1,124 @@
+# Fingerprinted ESPHome package.
+#
+# Wires a fingerprint_grow reader (R307, R503, R503-RGB, ZFM-20, ...) with the
+# event and service names the Fingerprinted integration expects by default,
+# so the integration's mapping steps need no changes.
+#
+# Usage in your node YAML:
+#
+#   substitutions:
+#     # Your node `name` with '-' replaced by '_'
+#     event_prefix: esphome_web_a20d7c
+#
+#   uart:
+#     tx_pin: GPIO16
+#     rx_pin: GPIO5
+#     baud_rate: 57600
+#
+#   packages:
+#     fingerprinted: !include fingerprinted.yaml
+#
+# Drop the aura_led_control lines and the `rgb` service for readers without
+# an aura LED (R307, ZFM-20).
+
+fingerprint_grow:
+  sensing_pin: GPIO4
+  on_finger_scan_matched:
+    - homeassistant.event:
+        event: esphome.${event_prefix}_finger_scan_matched
+        data:
+          finger_id: !lambda "return finger_id;"
+          confidence: !lambda "return confidence;"
+    - fingerprint_grow.aura_led_control:
+        state: BREATHING
+        speed: 200
+        color: GREEN
+        count: 1
+  on_finger_scan_unmatched:
+    - homeassistant.event:
+        event: esphome.${event_prefix}_finger_scan_unmatched
+    - fingerprint_grow.aura_led_control:
+        state: FLASHING
+        speed: 25
+        color: RED
+        count: 2
+  on_enrollment_scan:
+    - homeassistant.event:
+        event: esphome.${event_prefix}_enrollment_scan
+        data:
+          finger_id: !lambda "return finger_id;"
+          scan_num: !lambda "return scan_num;"
+    - fingerprint_grow.aura_led_control:
+        state: FLASHING
+        speed: 25
+        color: BLUE
+        count: 2
+  on_enrollment_done:
+    - homeassistant.event:
+        event: esphome.${event_prefix}_enrollment_done
+        data:
+          finger_id: !lambda "return finger_id;"
+    - fingerprint_grow.aura_led_control:
+        state: BREATHING
+        speed: 100
+        color: BLUE
+        count: 2
+  on_enrollment_failed:
+    - homeassistant.event:
+        event: esphome.${event_prefix}_enrollment_failed
+        data:
+          finger_id: !lambda "return finger_id;"
+    - fingerprint_grow.aura_led_control:
+        state: FLASHING
+        speed: 25
+        color: RED
+        count: 4
+
+api:
+  actions:
+    - action: enroll
+      variables:
+        finger_id: int
+        num_scans: int
+      then:
+        - fingerprint_grow.aura_led_control:
+            state: ALWAYS_ON
+            speed: 0
+            color: PURPLE
+            count: 0
+        - fingerprint_grow.enroll:
+            finger_id: !lambda "return finger_id;"
+            num_scans: !lambda "return num_scans;"
+    - action: cancel_enroll
+      then:
+        - fingerprint_grow.cancel_enroll:
+    - action: delete
+      variables:
+        finger_id: int
+      then:
+        - fingerprint_grow.delete:
+            finger_id: !lambda "return finger_id;"
+    - action: delete_all
+      then:
+        - fingerprint_grow.delete_all:
+    - action: led_control
+      variables:
+        state: int
+        speed: int
+        color: int
+        count: int
+      then:
+        - fingerprint_grow.aura_led_control:
+            state: !lambda "return state;"
+            speed: !lambda "return speed;"
+            color: !lambda "return color;"
+            count: !lambda "return count;"
+
+sensor:
+  - platform: fingerprint_grow
+    fingerprint_count:
+      name: "Fingerprint count"
+    capacity:
+      name: "Fingerprint capacity"
+    status:
+      name: "Fingerprint status"

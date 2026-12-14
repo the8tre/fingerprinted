@@ -1,0 +1,106 @@
+[18:21:42.716][D][fingerprint_grow:348]: Setting Aura LED
+[18:21:42.730][D][fingerprint_grow:352]: Aura LED set
+[18:21:42.730][I][fingerprint_grow:097]: Starting enrollment in slot 123
+[18:21:52.088][D][fingerprint_grow:348]: Setting Aura LED
+[18:21:52.098][D][fingerprint_grow:352]: Aura LED set
+[18:21:52.098][I][fingerprint_grow:120]: Finished enrollment
+[18:22:16.608][D][fingerprint_grow:348]: Setting Aura LED
+[18:22:16.668][D][fingerprint_grow:352]: Aura LED set
+[18:22:16.668][I][fingerprint_grow:097]: Starting enrollment in slot 123
+[18:22:18.307][D][fingerprint_grow:156]: Getting image 1
+[18:22:18.526][D][fingerprint_grow:183]: Processing image 1
+[18:22:19.034][I][fingerprint_grow:188]: Processed image 1
+[18:22:19.048][D][fingerprint_grow:348]: Setting Aura LED
+[18:22:20.070][E][fingerprint_grow:467]: No response received from reader
+[18:22:20.084][D][fingerprint_grow:348]: Setting Aura LED
+[18:22:20.085][D][fingerprint_grow:352]: Aura LED set
+[18:22:21.084][D][fingerprint_grow:156]: Getting image 2
+[18:22:21.312][D][fingerprint_grow:183]: Processing image 2
+[18:22:21.824][I][fingerprint_grow:188]: Processed image 2
+[18:22:21.835][D][fingerprint_grow:348]: Setting Aura LED
+[18:22:21.835][D][fingerprint_grow:352]: Aura LED set
+[18:22:22.332][D][fingerprint_grow:348]: Setting Aura LED
+[18:22:22.349][D][fingerprint_grow:352]: Aura LED set
+[18:22:22.349][I][fingerprint_grow:204]: Creating model
+[18:22:22.411][I][fingerprint_grow:215]: Storing model
+[18:22:22.529][I][fingerprint_grow:219]: Stored model
+[18:22:22.534][D][fingerprint_grow:348]: Setting Aura LED
+[18:22:22.534][D][fingerprint_grow:352]: Aura LED set
+[18:22:22.534][D][fingerprint_grow:285]: Getting fingerprint count
+[18:22:22.566][D][fingerprint_grow:288]: Got fingerprint count
+[18:22:22.566][D][sensor:104]: 'Fingerprint Count': Sending state 21.00000  with 0 decimals of accuracy
+[18:22:22.566][I][fingerprint_grow:120]: Finished enrollment
+[18:22:22.566][S][sensor]: 'Fingerprint Count' >> 21 
+[18:22:40.599][I][fingerprint_grow:295]: Deleting fingerprint in slot 123
+[18:22:40.611][I][fingerprint_grow:299]: Deleted fingerprint
+[18:22:40.614][D][fingerprint_grow:285]: Getting fingerprint count
+[18:22:40.636][D][fingerprint_grow:288]: Got fingerprint count
+[18:22:40.640][D][sensor:104]: 'Fingerprint Count': Sending state 20.00000  with 0 decimals of accuracy
+[18:22:40.709][S][sensor]: 'Fingerprint Count' >> 20 
+[18:22:48.357][D][fingerprint_grow:125]: Scan and match
+[18:22:48.364][D][fingerprint_grow:156]: Getting image 1
+[18:22:48.584][D][fingerprint_grow:183]: Processing image 1
+[18:22:49.081][I][fingerprint_grow:188]: Processed image 1
+[18:22:49.226][D][fingerprint_grow:134]: Fingerprint matched
+[18:22:49.243][D][sensor:104]: 'Fingerprint Last Finger ID': Sending state 120.00000  with 0 decimals of accuracy
+[18:22:49.244][D][sensor:104]: 'Fingerprint Last Confidence': Sending state 97.00000  with 0 decimals of accuracy
+[18:22:49.244][D][fingerprint_grow:348]: Setting Aura LED
+[18:22:49.253][D][fingerprint_grow:352]: Aura LED set
+[18:22:49.253][S][sensor]: 'Fingerprint Last Finger ID' >> 120 
+[18:22:49.253][S][sensor]: 'Fingerprint Last Confidence' >> 97 
+[18:22:51.252][D][fingerprint_grow:348]: Setting Aura LED
+[18:22:51.259][D][fingerprint_grow:352]: Aura LED set
+[18:22:58.948][D][fingerprint_grow:348]: Setting Aura LED
+[18:22:58.953][D][fingerprint_grow:352]: Aura LED set
+[18:23:10.765][D][fingerprint_grow:125]: Scan and match
+[18:23:10.769][D][fingerprint_grow:156]: Getting image 1
+[18:23:10.988][D][fingerprint_grow:183]: Processing image 1
+[18:23:11.489][I][fingerprint_grow:188]: Processed image 1
+[18:23:11.650][D][fingerprint_grow:134]: Fingerprint matched
+[18:23:11.657][D][sensor:104]: 'Fingerprint Last Finger ID': Sending state 120.00000  with 0 decimals of accuracy
+[18:23:11.657][D][sensor:104]: 'Fingerprint Last Confidence': Sending state 73.00000  with 0 decimals of accuracy
+[18:23:11.657][D][fingerprint_grow:348]: Setting Aura LED
+[18:23:12.675][E][fingerprint_grow:467]: No response received from reader
+[18:23:12.680][S][sensor]: 'Fingerprint Last Finger ID' >> 120 
+[18:23:12.680][S][sensor]: 'Fingerprint Last Confidence' >> 73 
+[18:23:34.195][D][fingerprint_grow:125]: Scan and match
+[18:23:34.241][D][fingerprint_grow:156]: Getting image 1
+[18:23:34.413][D][fingerprint_grow:183]: Processing image 1
+[18:23:34.900][I][fingerprint_grow:188]: Processed image 1
+[18:23:35.063][D][fingerprint_grow:147]: Fingerprint not matched to any saved slots
+[18:23:35.075][D][fingerprint_grow:348]: Setting Aura LED
+[18:23:35.075][D][fingerprint_grow:352]: Aura LED set
+[18:23:37.573][D][fingerprint_grow:125]: Scan and match
+[18:23:37.578][D][fingerprint_grow:156]: Getting image 1
+[18:23:37.659][D][fingerprint_grow:168]: Finger Misplaced
+[18:23:40.572][D][fingerprint_grow:125]: Scan and match
+[18:23:40.577][D][fingerprint_grow:156]: Getting image 1
+[18:23:40.795][D][fingerprint_grow:183]: Processing image 1
+[18:23:41.279][I][fingerprint_grow:188]: Processed image 1
+[18:23:41.498][D][fingerprint_grow:147]: Fingerprint not matched to any saved slots
+[18:23:41.504][D][fingerprint_grow:348]: Setting Aura LED
+[18:23:41.504][D][fingerprint_grow:352]: Aura LED set
+[18:24:25.455][D][fingerprint_grow:348]: Setting Aura LED
+[18:24:25.463][D][fingerprint_grow:352]: Aura LED set
+[18:24:25.463][I][fingerprint_grow:097]: Starting enrollment in slot 124
+[18:24:28.559][D][fingerprint_grow:156]: Getting image 1
+[18:24:28.803][D][fingerprint_grow:183]: Processing image 1
+[18:24:29.299][I][fingerprint_grow:188]: Processed image 1
+[18:24:29.304][D][fingerprint_grow:348]: Setting Aura LED
+[18:24:30.335][E][fingerprint_grow:467]: No response received from reader
+[18:24:30.344][D][fingerprint_grow:348]: Setting Aura LED
+[18:24:30.344][D][fingerprint_grow:352]: Aura LED set
+[18:24:32.342][D][fingerprint_grow:156]: Getting image 2
+[18:24:32.435][D][fingerprint_grow:168]: Finger Misplaced
+[18:24:34.855][D][fingerprint_grow:156]: Getting image 2
+[18:24:35.095][D][fingerprint_grow:183]: Processing image 2
+[18:24:35.595][I][fingerprint_grow:188]: Processed image 2
+[18:24:35.603][D][fingerprint_grow:348]: Setting Aura LED
+[18:24:36.661][E][fingerprint_grow:467]: No response received from reader
+[18:24:36.679][D][fingerprint_grow:348]: Setting Aura LED
+[18:24:36.679][D][fingerprint_grow:352]: Aura LED set
+[18:24:36.679][I][fingerprint_grow:204]: Creating model
+[18:24:36.679][E][fingerprint_grow:210]: Scans do not match
+[18:24:36.679][D][fingerprint_grow:348]: Setting Aura LED
+[18:24:36.679][D][fingerprint_grow:352]: Aura LED set
+[18:24:36.679][I][fingerprint_grow:120]: Finished enrollment

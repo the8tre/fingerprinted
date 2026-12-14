@@ -1,0 +1,110 @@
+{
+  "domain": "esphome",
+  "services": {
+    "esphome_web_a20d7c_enroll": {
+      "name": "",
+      "description": "Performs the action enroll of the node esphome-web-a20d7c",
+      "fields": {
+        "finger_id": {
+          "name": "finger_id",
+          "required": true,
+          "description": null,
+          "example": "42",
+          "selector": {
+            "number": {
+              "mode": "box"
+            }
+          }
+        },
+        "num_scans": {
+          "name": "num_scans",
+          "required": true,
+          "description": null,
+          "example": "42",
+          "selector": {
+            "number": {
+              "mode": "box"
+            }
+          }
+        }
+      }
+    },
+    "esphome_web_a20d7c_cancel_enroll": {
+      "name": "",
+      "description": "Performs the action cancel_enroll of the node esphome-web-a20d7c",
+      "fields": {}
+    },
+    "esphome_web_a20d7c_delete": {
+      "name": "",
+      "description": "Performs the action delete of the node esphome-web-a20d7c",
+      "fields": {
+        "finger_id": {
+          "name": "finger_id",
+          "required": true,
+          "description": null,
+          "example": "42",
+          "selector": {
+            "number": {
+              "mode": "box"
+            }
+          }
+        }
+      }
+    },
+    "esphome_web_a20d7c_delete_all": {
+      "name": "",
+      "description": "Performs the action delete_all of the node esphome-web-a20d7c",
+      "fields": {}
+    },
+    "esphome_web_a20d7c_rgb": {
+      "name": "",
+      "description": "Performs the action rgb of the node esphome-web-a20d7c",
+      "fields": {
+        "state": {
+          "name": "state",
+          "required": true,
+          "description": null,
+          "example": "42",
+          "selector": {
+            "number": {
+              "mode": "box"
+            }
+          }
+        },
+        "speed": {
+          "name": "speed",
+          "required": true,
+          "description": null,
+          "example": "42",
+          "selector": {
+            "number": {
+              "mode": "box"
+            }
+          }
+        },
+        "color": {
+          "name": "color",
+          "required": true,
+          "description": null,
+          "example": "42",
+          "selector": {
+            "number": {
+              "mode": "box"
+            }
+          }
+        },
+        "count": {
+          "name": "count",
+          "required": true,
+          "description": null,
+          "example": "42",
+          "selector": {
+            "number": {
+              "mode": "box"
+            }
+          }
+        }
+      }
+    }
+  }
+}

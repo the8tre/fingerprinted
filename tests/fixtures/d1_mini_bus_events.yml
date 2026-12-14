@@ -1,0 +1,56 @@
+event_type: esphome.esphome_web_a20d7c_finger_scan_matched
+data:
+  device_id: 7f39954fc3c137cae957fad19c82e419
+  finger_id: '120'
+  confidence: '110'
+origin: LOCAL
+time_fired: '2026-12-14T17:29:41.466650+00:00'
+context:
+  id: 01M9TSMRATEPWGCJ45RNZQREB3
+  parent_id: null
+  user_id: null
+
+event_type: esphome.esphome_web_a20d7c_finger_scan_unmatched
+data:
+  device_id: 7f39954fc3c137cae957fad19c82e419
+origin: LOCAL
+time_fired: '2026-12-14T17:32:57.380965+00:00'
+context:
+  id: 01M9TSTQN4S4BZEJHKBZN1T6JG
+  parent_id: null
+  user_id: null
+
+event_type: esphome.esphome_web_a20d7c_enrollment_failed
+data:
+  device_id: 7f39954fc3c137cae957fad19c82e419
+  finger_id: '124'
+origin: LOCAL
+time_fired: '2026-12-14T17:41:08.251040+00:00'
+context:
+  id: 01M9TT9Q0VZPCW2Z6R75RR52N6
+  parent_id: null
+  user_id: null
+
+event_type: esphome.esphome_web_a20d7c_enrollment_done
+data:
+  device_id: 7f39954fc3c137cae957fad19c82e419
+  finger_id: '124'
+origin: LOCAL
+time_fired: '2026-12-14T17:42:27.889520+00:00'
+context:
+  id: 01M9TTC4SH2J41AHVTEQTSECF7
+  parent_id: null
+  user_id: null
+
+event_type: esphome.esphome_web_a20d7c_enrollment_scan
+data:
+  device_id: 7f39954fc3c137cae957fad19c82e419
+  finger_id: '125'
+  scan_num: '1'
+origin: LOCAL
+time_fired: '2026-12-14T17:43:52.476974+00:00'
+context:
+  id: 01M9TTEQCWN0BGJNTXVFF0X17N
+  parent_id: null
+  user_id: null
+
