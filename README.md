@@ -1,5 +1,8 @@
 # Fingerprinted
 
+[![Validate](https://github.com/the8tre/fingerprinted/actions/workflows/validate.yml/badge.svg)](https://github.com/the8tre/fingerprinted/actions/workflows/validate.yml)
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+
 Home Assistant integration that turns an ESPHome-connected fingerprint reader
 (R307, R503, R503-RGB, ZFM-20, …, via the
 [`fingerprint_grow`](https://esphome.io/components/fingerprint_grow/) component)
@@ -28,7 +31,10 @@ The raw `esphome.*` events still fire, so existing automations keep working.
 
 ## Install
 
-- **HACS:** add this repo as a custom repository (type: Integration), install, restart HA.
+- **HACS:** HACS → ⋮ → Custom repositories → add `https://github.com/the8tre/fingerprinted`
+  (type: Integration), install **Fingerprinted**, restart HA.
+
+  [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=the8tre&repository=fingerprinted&category=integration)
 - **Manual:** copy `custom_components/fingerprinted` into `config/custom_components/`, restart HA.
 
 ## Setup
@@ -218,3 +224,7 @@ pip install -r requirements_test.txt
 pytest
 ruff check . && ruff format --check .
 ```
+
+## License
+
+[MIT](LICENSE)
