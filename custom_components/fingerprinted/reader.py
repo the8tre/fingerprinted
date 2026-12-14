@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
+from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr, issue_registry as ir
@@ -137,7 +138,47 @@ class FingerprintReader:
         unsubs: list[CALLBACK_TYPE] = []
         for kind, event_type in self.events.items():
             unsubs.append(self.hass.bus.async_listen(event_type, self._listener(kind)))
+        unsubs.append(
+            self.hass.bus.async_listen(
+                EVENT_STATE_CHANGED,
+                self._on_person_changed,
+                event_filter=self._is_linked_person,
+            )
+        )
+        self.async_sync_person_names()
         return unsubs
+
+    # ---- person-linked users follow the person's name -------------------
+
+    def _persons(self) -> dict[str, ConfigSubentry]:
+        return {
+            person: sub for sub in self.users() if (person := sub.data.get(CONF_PERSON))
+        }
+
+    @callback
+    def _is_linked_person(self, event_data: Any) -> bool:
+        return event_data["entity_id"] in self._persons()
+
+    @callback
+    def _on_person_changed(self, event: Event) -> None:
+        if (state := event.data.get("new_state")) is not None:
+            self._set_user_name(self._persons()[event.data["entity_id"]], state.name)
+
+    @callback
+    def async_sync_person_names(self) -> None:
+        """Rename person-linked users whose person was renamed meanwhile."""
+        for person, sub in self._persons().items():
+            if (state := self.hass.states.get(person)) is not None:
+                self._set_user_name(sub, state.name)
+
+    @callback
+    def _set_user_name(self, sub: ConfigSubentry, name: str) -> None:
+        if not name or (sub.title == name and sub.data.get(CONF_USER_NAME) == name):
+            return
+        LOGGER.debug("User %s follows person rename to %s", sub.title, name)
+        self.hass.config_entries.async_update_subentry(
+            self.entry, sub, title=name, data={**sub.data, CONF_USER_NAME: name}
+        )
 
     def _listener(self, kind: str) -> Callable[[Event], None]:
         @callback
@@ -361,8 +402,14 @@ class FingerprintReader:
         num_scans: int = 2,
         timeout: float = ENROLL_TIMEOUT,
         on_scan: Callable[[int], None] | None = None,
+        replace: bool = False,
     ) -> int:
-        """Enroll a finger for a user; return the slot used."""
+        """Enroll a finger for a user; return the slot used.
+
+        An enrolled finger is refused unless `replace`: it is then enrolled
+        again in its own slot. The reader only overwrites the stored print
+        when the new enrollment succeeds.
+        """
         self._require(ACTION_ENROLL)
         if EVENT_ENROLL_DONE not in self.events:
             raise ServiceValidationError(
@@ -373,13 +420,18 @@ class FingerprintReader:
             raise ServiceValidationError(
                 translation_domain=DOMAIN, translation_key="unknown_user"
             )
+        old = sub.data.get(CONF_FINGERS, {}).get(finger)
+        if old is not None and not replace:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="finger_already_enrolled",
+                translation_placeholders={"user": sub.title, "finger": finger},
+            )
         if self._enroll_lock.locked():
             raise ServiceValidationError(
                 translation_domain=DOMAIN, translation_key="enroll_in_progress"
             )
         async with self._enroll_lock:
-            # Re-enrolling a finger replaces its slot.
-            old = sub.data.get(CONF_FINGERS, {}).get(finger)
             slot = int(old) if old is not None else self.free_slot()
             future: asyncio.Future[int] = self.hass.loop.create_future()
             self._pending = PendingEnrollment(

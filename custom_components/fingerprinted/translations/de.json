@@ -1,0 +1,587 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "ESP auswählen",
+        "description": "Wähle das ESPHome-Gerät aus, an das der Fingerabdruckleser angeschlossen ist, und gib dem Leser einen Namen.",
+        "data": {
+          "device": "ESPHome-Gerät",
+          "name": "Name des Lesers"
+        },
+        "data_description": {
+          "name": "Wird in Home Assistant anstelle des ESP-Namens angezeigt, z. B. \"Haustür\"."
+        }
+      },
+      "actions": {
+        "title": "Leser-Aktionen zuordnen",
+        "description": "Wähle den ESPHome-API-Dienst, der die jeweilige Aktion umsetzt. Auf diesem Gerät gefundene Dienste: {services}.\n\n{missing}",
+        "data": {
+          "enroll": "Anlernen",
+          "cancel_enroll": "Anlernen abbrechen",
+          "delete": "Löschen",
+          "delete_all": "Alle löschen",
+          "led_control": "LED-Steuerung",
+          "capacity": "Kapazität des Lesers (Speicherplätze)"
+        },
+        "data_description": {
+          "capacity": "R503: 200, R307/ZFM-20: 1000. Wird zur Auswahl freier Speicherplätze verwendet."
+        }
+      },
+      "events": {
+        "title": "Leser-Ereignisse zuordnen",
+        "description": "Gib die Ereignisnamen ein, die dein ESP-YAML mit `homeassistant.event` auslöst. Die Standardwerte folgen dem Schema `esphome.{prefix}_` + Ereignisname. Lass ein Feld leer, wenn der ESP dieses Ereignis nicht sendet.",
+        "data": {
+          "matched": "Finger erkannt",
+          "unmatched": "Finger nicht erkannt",
+          "enrollment_scan": "Anlern-Scan",
+          "enrollment_done": "Anlernen abgeschlossen",
+          "enrollment_failed": "Anlernen fehlgeschlagen",
+          "listen": "Jetzt Ereignisse vom Leser erfassen"
+        },
+        "data_description": {
+          "listen": "Lauscht auf die Ereignisse des Lesers; anschließend wählst du aus den empfangenen aus. Berühre währenddessen den Sensor (mit einem angelernten und einem unbekannten Finger)."
+        }
+      },
+      "pick_events": {
+        "title": "Erfasste Ereignisse zuordnen",
+        "description": "Vom Leser empfangen:\n{captured}\n\nWarnungen: {warnings}",
+        "data": {
+          "matched": "Finger erkannt",
+          "unmatched": "Finger nicht erkannt",
+          "enrollment_scan": "Anlern-Scan",
+          "enrollment_done": "Anlernen abgeschlossen",
+          "enrollment_failed": "Anlernen fehlgeschlagen"
+        }
+      }
+    },
+    "error": {
+      "missing_params": "Diesem Dienst fehlen erforderliche Parameter ({missing}).",
+      "invalid_event": "ESPHome-Ereignisnamen beginnen mit `esphome.`.",
+      "nothing_captured": "Von diesem Gerät wurde kein Ereignis empfangen. Prüfe das ESP-YAML oder gib die Namen manuell ein."
+    },
+    "progress": {
+      "listen": "Lausche {seconds} Sekunden lang. Berühre jetzt den Fingerabdrucksensor."
+    },
+    "abort": {
+      "already_configured": "Dieser Leser ist bereits eingerichtet.",
+      "no_devices": "Kein nicht eingerichtetes ESPHome-Gerät gefunden. Füge den ESP zuerst der ESPHome-Integration hinzu."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Leser-Einstellungen",
+        "description": "Ereignisse, auf die dieser Leser lauscht:\n{events}",
+        "menu_options": {
+          "events": "Ereignisnamen bearbeiten",
+          "listen": "Ereignisse vom Leser erfassen",
+          "actions": "Aktionen und Kapazität bearbeiten"
+        }
+      },
+      "actions": {
+        "title": "Leser-Aktionen zuordnen",
+        "description": "Wähle den ESPHome-API-Dienst, der die jeweilige Aktion umsetzt. Auf diesem Gerät gefundene Dienste: {services}.\n\n{missing}",
+        "data": {
+          "enroll": "Anlernen",
+          "cancel_enroll": "Anlernen abbrechen",
+          "delete": "Löschen",
+          "delete_all": "Alle löschen",
+          "led_control": "LED-Steuerung",
+          "capacity": "Kapazität des Lesers (Speicherplätze)"
+        },
+        "data_description": {
+          "capacity": "R503: 200, R307/ZFM-20: 1000. Wird zur Auswahl freier Speicherplätze verwendet."
+        }
+      },
+      "events": {
+        "title": "Leser-Ereignisse zuordnen",
+        "description": "Gib die Ereignisnamen ein, die dein ESP-YAML mit `homeassistant.event` auslöst. Die Standardwerte folgen dem Schema `esphome.{prefix}_` + Ereignisname. Lass ein Feld leer, wenn der ESP dieses Ereignis nicht sendet.",
+        "data": {
+          "matched": "Finger erkannt",
+          "unmatched": "Finger nicht erkannt",
+          "enrollment_scan": "Anlern-Scan",
+          "enrollment_done": "Anlernen abgeschlossen",
+          "enrollment_failed": "Anlernen fehlgeschlagen",
+          "listen": "Jetzt Ereignisse vom Leser erfassen"
+        },
+        "data_description": {
+          "listen": "Lauscht auf die Ereignisse des Lesers; anschließend wählst du aus den empfangenen aus. Berühre währenddessen den Sensor (mit einem angelernten und einem unbekannten Finger)."
+        }
+      },
+      "pick_events": {
+        "title": "Erfasste Ereignisse zuordnen",
+        "description": "Vom Leser empfangen:\n{captured}\n\nWarnungen: {warnings}",
+        "data": {
+          "matched": "Finger erkannt",
+          "unmatched": "Finger nicht erkannt",
+          "enrollment_scan": "Anlern-Scan",
+          "enrollment_done": "Anlernen abgeschlossen",
+          "enrollment_failed": "Anlernen fehlgeschlagen"
+        }
+      }
+    },
+    "error": {
+      "missing_params": "Diesem Dienst fehlen erforderliche Parameter ({missing}).",
+      "invalid_event": "ESPHome-Ereignisnamen beginnen mit `esphome.`.",
+      "nothing_captured": "Von diesem Gerät wurde kein Ereignis empfangen. Prüfe das ESP-YAML oder gib die Namen manuell ein."
+    },
+    "progress": {
+      "listen": "Lausche {seconds} Sekunden lang. Berühre jetzt den Fingerabdrucksensor."
+    }
+  },
+  "config_subentries": {
+    "user": {
+      "entry_type": "Benutzer",
+      "initiate_flow": {
+        "user": "Benutzer hinzufügen",
+        "reconfigure": "Finger verwalten"
+      },
+      "step": {
+        "user": {
+          "title": "Benutzer hinzufügen",
+          "description": "Verknüpfe eine Person oder gib einfach einen Namen ein.",
+          "data": {
+            "person_entity_id": "Person",
+            "name": "Name"
+          },
+          "data_description": {
+            "name": "Optional, wenn eine Person ausgewählt ist."
+          }
+        },
+        "reconfigure": {
+          "title": "{user} verwalten",
+          "description": "Angelernte Finger: {fingers}",
+          "menu_options": {
+            "enroll_finger": "Finger anlernen",
+            "assign_slot": "Vorhandenen Speicherplatz zuordnen",
+            "remove_finger": "Finger entfernen",
+            "rename": "Umbenennen"
+          }
+        },
+        "enroll_finger": {
+          "title": "Finger für {user} anlernen",
+          "description": "Mit ✓ markierte Finger sind bereits angelernt (mit ihrem Speicherplatz). Wählst du einen davon, wird er erneut angelernt und sein Fingerabdruck ersetzt.",
+          "data": {
+            "finger": "Finger",
+            "num_scans": "Anzahl der Scans"
+          }
+        },
+        "assign_slot": {
+          "title": "Vorhandenen Speicherplatz {user} zuordnen",
+          "description": "Ordne einen außerhalb von Home Assistant angelernten Speicherplatz einem Finger von {user} zu. Mit ✓ markierte Finger sind bereits angelernt.",
+          "data": {
+            "slot": "Speicherplatz (finger_id)",
+            "finger": "Finger"
+          }
+        },
+        "remove_finger": {
+          "title": "Finger von {user} entfernen",
+          "description": "Angelernte Finger: {fingers}. Der Fingerabdruck wird auch vom Leser gelöscht.",
+          "data": {
+            "finger": "Finger"
+          }
+        },
+        "rename": {
+          "title": "{user} umbenennen",
+          "data": {
+            "name": "Name"
+          }
+        },
+        "confirm_replace": {
+          "title": "{finger} von {user} ersetzen?",
+          "description": "{finger} ist bereits im Speicherplatz {slot} angelernt. Fahre fort, um ihn erneut anzulernen: Der neue Fingerabdruck ersetzt den alten, sobald alle Scans erfolgreich sind. Schlägt das Anlernen fehl, bleibt der alte Fingerabdruck erhalten."
+        }
+      },
+      "progress": {
+        "enroll": "{user}: Lege den Finger ({finger}) {num_scans}-mal auf den Leser und hebe ihn zwischen den Scans jeweils an."
+      },
+      "error": {
+        "name_required": "Wähle eine Person aus oder gib einen Namen ein.",
+        "already_configured": "Dieser Benutzer existiert bereits.",
+        "slot_in_use": "Dieser Speicherplatz ist bereits zugeordnet.",
+        "finger_enrolled": "Dieser Finger ist bereits angelernt (✓). Entferne ihn zuerst, um ihn erneut anzulernen."
+      },
+      "abort": {
+        "not_loaded": "Der Leser ist nicht geladen.",
+        "enrolled": "{user}: {finger} in Speicherplatz {slot} angelernt.",
+        "enroll_failed": "Anlernen für {user} fehlgeschlagen: {error}",
+        "assigned": "Speicherplatz {slot} wurde {user} ({finger}) zugeordnet.",
+        "removed": "Finger entfernt.",
+        "no_fingers": "{user} hat keinen angelernten Finger.",
+        "all_fingers_enrolled": "Alle Finger von {user} sind angelernt. Entferne einen, um ihn erneut anzulernen.",
+        "rename_person": "{user} ist mit einer Person verknüpft und verwendet deren Namen. Benenne stattdessen die Person um."
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "scan": {
+        "name": "Scan",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "matched": "Erkannt",
+              "unmatched": "Nicht erkannt"
+            }
+          }
+        }
+      },
+      "enrollment": {
+        "name": "Anlernen",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "scan": "Scan",
+              "done": "Abgeschlossen",
+              "failed": "Fehlgeschlagen"
+            }
+          }
+        }
+      },
+      "user_fingerprint": {
+        "name": "Fingerabdruck",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "matched": "Erkannt",
+              "enrolled": "Angelernt",
+              "enrollment_failed": "Anlernen fehlgeschlagen"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "enrolled": {
+        "name": "Angelernte Finger",
+        "unit_of_measurement": "Finger"
+      },
+      "last_user": {
+        "name": "Letzter Benutzer"
+      },
+      "last_finger": {
+        "name": "Letzter Finger",
+        "state": {
+          "left_thumb": "Linker Daumen",
+          "left_index": "Linker Zeigefinger",
+          "left_middle": "Linker Mittelfinger",
+          "left_ring": "Linker Ringfinger",
+          "left_little": "Linker kleiner Finger",
+          "right_thumb": "Rechter Daumen",
+          "right_index": "Rechter Zeigefinger",
+          "right_middle": "Rechter Mittelfinger",
+          "right_ring": "Rechter Ringfinger",
+          "right_little": "Rechter kleiner Finger"
+        }
+      },
+      "user_enrolled": {
+        "name": "Angelernte Finger",
+        "unit_of_measurement": "Finger"
+      },
+      "user_fingers": {
+        "name": "Finger"
+      },
+      "user_last_scan": {
+        "name": "Letzter Scan"
+      },
+      "finger_slot": {
+        "name": "Speicherplatz"
+      },
+      "finger_last_match": {
+        "name": "Zuletzt erkannt"
+      }
+    }
+  },
+  "selector": {
+    "finger": {
+      "options": {
+        "left_thumb": "Linker Daumen",
+        "left_index": "Linker Zeigefinger",
+        "left_middle": "Linker Mittelfinger",
+        "left_ring": "Linker Ringfinger",
+        "left_little": "Linker kleiner Finger",
+        "right_thumb": "Rechter Daumen",
+        "right_index": "Rechter Zeigefinger",
+        "right_middle": "Rechter Mittelfinger",
+        "right_ring": "Rechter Ringfinger",
+        "right_little": "Rechter kleiner Finger"
+      }
+    },
+    "led_state": {
+      "options": {
+        "breathing": "Atmend",
+        "flashing": "Blinkend",
+        "always_on": "Dauerhaft an",
+        "always_off": "Dauerhaft aus",
+        "gradual_on": "Langsam einblenden",
+        "gradual_off": "Langsam ausblenden"
+      }
+    },
+    "led_color": {
+      "options": {
+        "red": "Rot",
+        "blue": "Blau",
+        "purple": "Lila",
+        "green": "Grün",
+        "yellow": "Gelb",
+        "cyan": "Cyan",
+        "white": "Weiß"
+      }
+    }
+  },
+  "issues": {
+    "unknown_slot": {
+      "title": "Nicht zugeordneter Fingerabdruck auf {reader}",
+      "description": "Speicherplatz {slot} wurde erkannt, ist aber keinem Benutzer zugeordnet. Öffne die Integration, wähle einen Benutzer → Finger verwalten → Vorhandenen Speicherplatz zuordnen."
+    }
+  },
+  "exceptions": {
+    "reader_full": {
+      "message": "Auf dem Leser ist kein Speicherplatz mehr frei."
+    },
+    "enroll_events_missing": {
+      "message": "Das Ereignis „Anlernen abgeschlossen“ ist nicht zugeordnet; das Anlernen kann nicht verfolgt werden."
+    },
+    "unknown_user": {
+      "message": "Unbekannter Benutzer."
+    },
+    "enroll_in_progress": {
+      "message": "Es läuft bereits ein Anlernvorgang."
+    },
+    "action_not_mapped": {
+      "message": "Die Aktion {action} ist keinem ESP-Dienst zugeordnet."
+    },
+    "esp_unavailable": {
+      "message": "Der ESP-Dienst {service} ist nicht verfügbar (Gerät offline?)."
+    },
+    "reader_required": {
+      "message": "Es sind mehrere Leser eingerichtet; wähle einen aus."
+    },
+    "unknown_reader": {
+      "message": "{reader} ist kein Fingerabdruckleser."
+    },
+    "finger_required": {
+      "message": "Gib eine finger_id an oder einen Benutzer und einen Finger."
+    },
+    "finger_not_enrolled": {
+      "message": "Dieser Finger ist nicht angelernt."
+    },
+    "finger_already_enrolled": {
+      "message": "{finger} von {user} ist bereits angelernt. Entferne ihn zuerst, um ihn erneut anzulernen."
+    }
+  },
+  "services": {
+    "enroll": {
+      "name": "Finger anlernen",
+      "description": "Lernt einen Finger eines Benutzers auf einem freien Speicherplatz an und wartet auf den Abschluss.",
+      "fields": {
+        "reader": {
+          "name": "Leser",
+          "description": "Fingerabdruckleser-Gerät. Optional, wenn nur ein Leser vorhanden ist."
+        },
+        "user": {
+          "name": "Benutzer",
+          "description": "Benutzername, Entitäts-ID der Person oder Untereintrags-ID."
+        },
+        "finger": {
+          "name": "Finger",
+          "description": "Anzulernender Finger."
+        },
+        "num_scans": {
+          "name": "Scans",
+          "description": "Anzahl der Scans."
+        },
+        "timeout": {
+          "name": "Zeitlimit",
+          "description": "Maximale Wartezeit für das Anlernen."
+        },
+        "replace": {
+          "name": "Ersetzen",
+          "description": "Den Finger erneut anlernen, wenn der Benutzer ihn bereits hat (gleicher Speicherplatz). Andernfalls wird ein bereits angelernter Finger abgelehnt."
+        }
+      }
+    },
+    "cancel_enroll": {
+      "name": "Anlernen abbrechen",
+      "description": "Bricht den laufenden Anlernvorgang ab.",
+      "fields": {
+        "reader": {
+          "name": "Leser",
+          "description": "Fingerabdruckleser-Gerät."
+        }
+      }
+    },
+    "delete": {
+      "name": "Finger löschen",
+      "description": "Löscht einen Finger vom Leser samt seiner Zuordnung.",
+      "fields": {
+        "reader": {
+          "name": "Leser",
+          "description": "Fingerabdruckleser-Gerät."
+        },
+        "user": {
+          "name": "Benutzer",
+          "description": "Benutzername, Entitäts-ID der Person oder Untereintrags-ID."
+        },
+        "finger": {
+          "name": "Finger",
+          "description": "Finger des Benutzers."
+        },
+        "finger_id": {
+          "name": "Speicherplatz",
+          "description": "Direkter Speicherplatz (finger_id) statt Benutzer und Finger."
+        }
+      }
+    },
+    "delete_all": {
+      "name": "Alle Finger löschen",
+      "description": "Löscht alle Fingerabdrücke vom Leser und alle Zuordnungen.",
+      "fields": {
+        "reader": {
+          "name": "Leser",
+          "description": "Fingerabdruckleser-Gerät."
+        },
+        "confirm": {
+          "name": "Bestätigen",
+          "description": "Muss aktiviert sein."
+        }
+      }
+    },
+    "led_control": {
+      "name": "LED-Steuerung",
+      "description": "Steuert die Aura-LED (R503 und ähnliche).",
+      "fields": {
+        "reader": {
+          "name": "Leser",
+          "description": "Fingerabdruckleser-Gerät."
+        },
+        "state": {
+          "name": "Zustand",
+          "description": "LED-Effekt."
+        },
+        "color": {
+          "name": "Farbe",
+          "description": "LED-Farbe."
+        },
+        "speed": {
+          "name": "Geschwindigkeit",
+          "description": "Effektgeschwindigkeit (0-255)."
+        },
+        "count": {
+          "name": "Anzahl",
+          "description": "Wiederholungen, 0 = unendlich."
+        }
+      }
+    }
+  },
+  "device": {
+    "left_thumb": {
+      "name": "Linker Daumen"
+    },
+    "left_index": {
+      "name": "Linker Zeigefinger"
+    },
+    "left_middle": {
+      "name": "Linker Mittelfinger"
+    },
+    "left_ring": {
+      "name": "Linker Ringfinger"
+    },
+    "left_little": {
+      "name": "Linker kleiner Finger"
+    },
+    "right_thumb": {
+      "name": "Rechter Daumen"
+    },
+    "right_index": {
+      "name": "Rechter Zeigefinger"
+    },
+    "right_middle": {
+      "name": "Rechter Mittelfinger"
+    },
+    "right_ring": {
+      "name": "Rechter Ringfinger"
+    },
+    "right_little": {
+      "name": "Rechter kleiner Finger"
+    }
+  },
+  "triggers": {
+    "matched": {
+      "name": "Fingerabdruck erkannt",
+      "description": "Löst aus, wenn der Finger eines angelernten Benutzers erkannt wird.",
+      "fields": {
+        "users": {
+          "name": "Benutzer",
+          "description": "Nur diese Benutzer. Leer lassen für alle Benutzer."
+        },
+        "fingers": {
+          "name": "Finger",
+          "description": "Nur diese Finger. Leer lassen für alle Finger."
+        },
+        "readers": {
+          "name": "Leser",
+          "description": "Nur diese Leser. Leer lassen für alle Leser."
+        }
+      }
+    },
+    "unknown_finger": {
+      "name": "Unbekannter Finger",
+      "description": "Löst aus, wenn ein Finger nicht erkannt wird oder zu einem Fingerabdruck passt, der keinem Benutzer zugeordnet ist.",
+      "fields": {
+        "readers": {
+          "name": "Leser",
+          "description": "Nur diese Leser. Leer lassen für alle Leser."
+        }
+      }
+    },
+    "enrolled": {
+      "name": "Finger angelernt",
+      "description": "Löst aus, wenn ein Finger angelernt wurde.",
+      "fields": {
+        "users": {
+          "name": "Benutzer",
+          "description": "Nur diese Benutzer. Leer lassen für alle Benutzer."
+        },
+        "fingers": {
+          "name": "Finger",
+          "description": "Nur diese Finger. Leer lassen für alle Finger."
+        },
+        "readers": {
+          "name": "Leser",
+          "description": "Nur diese Leser. Leer lassen für alle Leser."
+        }
+      }
+    },
+    "enrollment_failed": {
+      "name": "Anlernen fehlgeschlagen",
+      "description": "Löst aus, wenn das Anlernen eines Fingers fehlschlägt.",
+      "fields": {
+        "users": {
+          "name": "Benutzer",
+          "description": "Nur diese Benutzer. Leer lassen für alle Benutzer."
+        },
+        "readers": {
+          "name": "Leser",
+          "description": "Nur diese Leser. Leer lassen für alle Leser."
+        }
+      }
+    }
+  },
+  "conditions": {
+    "scanned_by": {
+      "name": "Fingerabdruck gescannt von",
+      "description": "Prüft, ob der Fingerabdruck-Scan, der die Automatisierung gestartet hat, von einem dieser Benutzer und/oder Finger stammt. Nicht erfüllt, wenn die Automatisierung nicht durch einen Fingerprinted-Auslöser gestartet wurde oder der Finger keinem Benutzer zugeordnet ist.",
+      "fields": {
+        "users": {
+          "name": "Benutzer",
+          "description": "Einer dieser Benutzer. Leer lassen für alle Benutzer."
+        },
+        "fingers": {
+          "name": "Finger",
+          "description": "Einer dieser Finger. Leer lassen für alle Finger."
+        }
+      }
+    }
+  }
+}

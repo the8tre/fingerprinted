@@ -112,14 +112,57 @@ async def test_listen_and_pick(hass: HomeAssistant, esp: FakeFingerprintReader) 
 async def test_options_flow_remaps_and_reloads(hass: HomeAssistant, loaded) -> None:
     """Options flow edits the mapping and reloads the entry."""
     result = await hass.config_entries.options.async_init(loaded.entry_id)
-    assert result["step_id"] == "actions"
+    assert result["type"] is FlowResultType.MENU
+    assert result["menu_options"] == ["events", "listen", "actions"]
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "actions"}
+    )
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {**ACTIONS, "led_control": "-", "capacity": 1000}
     )
+    assert result["type"] is FlowResultType.CREATE_ENTRY  # saved, no events page
+    await hass.async_block_till_done()
+    assert loaded.options[CONF_ACTIONS]["led_control"] is None
+    assert loaded.options[CONF_EVENTS] == EVENTS
+    assert loaded.runtime_data.capacity == 1000
+
+
+async def test_options_flow_edits_events_only(hass: HomeAssistant, loaded) -> None:
+    """Events can be edited directly; the menu shows the current names."""
+    result = await hass.config_entries.options.async_init(loaded.entry_id)
+    shown = result["description_placeholders"]["events"]
+    assert f"- Finger matched: `{EVENTS['matched']}`" in shown
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {**EVENTS, "listen": False}
+        result["flow_id"], {"next_step_id": "events"}
+    )
+    assert result["step_id"] == "events"
+    renamed = {**EVENTS, "matched": "esphome.custom_match"}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {**renamed, "listen": False}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    assert loaded.options[CONF_ACTIONS]["led_control"] is None
-    assert loaded.runtime_data.capacity == 1000
+    assert loaded.options[CONF_EVENTS]["matched"] == "esphome.custom_match"
+    assert loaded.options[CONF_ACTIONS] == ACTIONS
+
+
+async def test_options_flow_listen_from_menu(
+    hass: HomeAssistant, esp: FakeFingerprintReader, loaded
+) -> None:
+    """Listen is one click from the menu and saves the picked events."""
+    result = await hass.config_entries.options.async_init(loaded.entry_id)
+    with patch("custom_components.fingerprinted.const.LISTEN_SECONDS", 0.05):
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {"next_step_id": "listen"}
+        )
+        assert result["type"] is FlowResultType.SHOW_PROGRESS
+        esp.touch(3)
+        await hass.async_block_till_done(wait_background_tasks=True)
+    result = await hass.config_entries.options.async_configure(result["flow_id"])
+    assert result["step_id"] == "pick_events"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {**{k: "-" for k in EVENTS}, "matched": EVENTS["matched"]}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert loaded.options[CONF_EVENTS]["matched"] == EVENTS["matched"]
+    assert loaded.options[CONF_EVENTS]["unmatched"] == ""

@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
-from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER
+from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER, ConfigSubentry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
+from pytest_homeassistant_custom_component.common import async_capture_events
 
-from custom_components.fingerprinted.const import DOMAIN, SUBENTRY_USER
+from custom_components.fingerprinted.const import (
+    CONF_USER_NAME,
+    DOMAIN,
+    FINGERPRINTED_EVENT,
+    SUBENTRY_USER,
+)
 
-from .conftest import FakeFingerprintReader
+from .conftest import FakeFingerprintReader, user_subentry
 
 ALICE_ENROLLED = "sensor.alice_enrolled_fingers"
 ALICE_FINGERS = "sensor.alice_fingers"
@@ -203,3 +209,50 @@ async def test_enroll_and_remove_finger_device(
     )
     await hass.async_block_till_done()
     assert set(_children(hass, loaded, sub)) == {"Right index", "Left thumb"}
+
+
+async def test_person_user_follows_person_rename(
+    hass: HomeAssistant, esp: FakeFingerprintReader, loaded
+) -> None:
+    """A person-linked user takes the person's new name: user, device, events."""
+    hass.states.async_set("person.bob", "home", {"friendly_name": "Bob"})
+    hass.config_entries.async_add_subentry(
+        loaded,
+        ConfigSubentry(**user_subentry("Bob", {"left_thumb": 120}, "person.bob")),
+    )
+    await hass.async_block_till_done()
+    sub_id = next(s.subentry_id for s in loaded.subentries.values() if s.title == "Bob")
+
+    hass.states.async_set("person.bob", "home", {"friendly_name": "Robert"})
+    await hass.async_block_till_done()
+
+    sub = loaded.subentries[sub_id]
+    assert sub.title == "Robert"
+    assert sub.data[CONF_USER_NAME] == "Robert"
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, sub_id), loaded.entry_id
+    )
+    assert device is not None and device.name == "Robert"
+    events = async_capture_events(hass, FINGERPRINTED_EVENT)
+    esp.touch(120)
+    await hass.async_block_till_done()
+    assert events[-1].data["user_name"] == "Robert"
+
+    # Unrelated state changes and plain-name users are left alone.
+    hass.states.async_set("person.other", "home", {"friendly_name": "Zed"})
+    await hass.async_block_till_done()
+    assert "Alice" in {s.title for s in loaded.subentries.values()}
+
+
+async def test_person_renamed_while_stopped(
+    hass: HomeAssistant, reader_entry, esp: FakeFingerprintReader
+) -> None:
+    """At setup, users catch up with persons renamed in the meantime."""
+    hass.states.async_set("person.bob", "home", {"friendly_name": "Robert"})
+    reader_entry.add_to_hass(hass)
+    hass.config_entries.async_add_subentry(
+        reader_entry, ConfigSubentry(**user_subentry("Bob", {}, "person.bob"))
+    )
+    assert await hass.config_entries.async_setup(reader_entry.entry_id)
+    await hass.async_block_till_done()
+    assert "Robert" in {s.title for s in reader_entry.subentries.values()}

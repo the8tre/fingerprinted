@@ -1,0 +1,587 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Choisir l'ESP",
+        "description": "Sélectionnez l'appareil ESPHome auquel le lecteur d'empreintes est raccordé, puis nommez le lecteur.",
+        "data": {
+          "device": "Appareil ESPHome",
+          "name": "Nom du lecteur"
+        },
+        "data_description": {
+          "name": "Affiché dans Home Assistant à la place du nom de l'ESP, par ex. « Porte d'entrée »."
+        }
+      },
+      "actions": {
+        "title": "Associer les actions du lecteur",
+        "description": "Choisissez le service de l'API ESPHome qui implémente chaque action. Services trouvés sur cet appareil : {services}.\n\n{missing}",
+        "data": {
+          "enroll": "Enregistrer",
+          "cancel_enroll": "Annuler l'enregistrement",
+          "delete": "Supprimer",
+          "delete_all": "Tout supprimer",
+          "led_control": "Contrôle de la LED",
+          "capacity": "Capacité du lecteur (emplacements)"
+        },
+        "data_description": {
+          "capacity": "R503 : 200, R307/ZFM-20 : 1000. Sert à choisir les emplacements libres."
+        }
+      },
+      "events": {
+        "title": "Associer les événements du lecteur",
+        "description": "Saisissez les noms des événements que le YAML de votre ESP déclenche avec `homeassistant.event`. Par défaut : `esphome.{prefix}_` + nom de l'événement. Laissez un champ vide si l'ESP ne l'envoie pas.",
+        "data": {
+          "matched": "Doigt reconnu",
+          "unmatched": "Doigt non reconnu",
+          "enrollment_scan": "Lecture d'enregistrement",
+          "enrollment_done": "Enregistrement terminé",
+          "enrollment_failed": "Échec de l'enregistrement",
+          "listen": "Capturer maintenant les événements du lecteur"
+        },
+        "data_description": {
+          "listen": "Écoute les événements du lecteur, puis vous permet de choisir parmi ceux reçus. Pendant l'écoute, touchez le capteur (avec un doigt enregistré et un doigt inconnu)."
+        }
+      },
+      "pick_events": {
+        "title": "Attribuer les événements capturés",
+        "description": "Reçus du lecteur :\n{captured}\n\nAvertissements : {warnings}",
+        "data": {
+          "matched": "Doigt reconnu",
+          "unmatched": "Doigt non reconnu",
+          "enrollment_scan": "Lecture d'enregistrement",
+          "enrollment_done": "Enregistrement terminé",
+          "enrollment_failed": "Échec de l'enregistrement"
+        }
+      }
+    },
+    "error": {
+      "missing_params": "Il manque des paramètres requis à ce service ({missing}).",
+      "invalid_event": "Les noms d'événements ESPHome commencent par `esphome.`.",
+      "nothing_captured": "Aucun événement n'a été reçu de cet appareil. Vérifiez le YAML de l'ESP ou saisissez les noms manuellement."
+    },
+    "progress": {
+      "listen": "Écoute pendant {seconds} secondes. Touchez maintenant le capteur d'empreintes."
+    },
+    "abort": {
+      "already_configured": "Ce lecteur est déjà configuré.",
+      "no_devices": "Aucun appareil ESPHome non configuré trouvé. Ajoutez d'abord l'ESP à l'intégration ESPHome."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Paramètres du lecteur",
+        "description": "Événements écoutés par ce lecteur :\n{events}",
+        "menu_options": {
+          "events": "Modifier les noms d'événements",
+          "listen": "Capturer les événements du lecteur",
+          "actions": "Modifier les actions et la capacité"
+        }
+      },
+      "actions": {
+        "title": "Associer les actions du lecteur",
+        "description": "Choisissez le service de l'API ESPHome qui implémente chaque action. Services trouvés sur cet appareil : {services}.\n\n{missing}",
+        "data": {
+          "enroll": "Enregistrer",
+          "cancel_enroll": "Annuler l'enregistrement",
+          "delete": "Supprimer",
+          "delete_all": "Tout supprimer",
+          "led_control": "Contrôle de la LED",
+          "capacity": "Capacité du lecteur (emplacements)"
+        },
+        "data_description": {
+          "capacity": "R503 : 200, R307/ZFM-20 : 1000. Sert à choisir les emplacements libres."
+        }
+      },
+      "events": {
+        "title": "Associer les événements du lecteur",
+        "description": "Saisissez les noms des événements que le YAML de votre ESP déclenche avec `homeassistant.event`. Par défaut : `esphome.{prefix}_` + nom de l'événement. Laissez un champ vide si l'ESP ne l'envoie pas.",
+        "data": {
+          "matched": "Doigt reconnu",
+          "unmatched": "Doigt non reconnu",
+          "enrollment_scan": "Lecture d'enregistrement",
+          "enrollment_done": "Enregistrement terminé",
+          "enrollment_failed": "Échec de l'enregistrement",
+          "listen": "Capturer maintenant les événements du lecteur"
+        },
+        "data_description": {
+          "listen": "Écoute les événements du lecteur, puis vous permet de choisir parmi ceux reçus. Pendant l'écoute, touchez le capteur (avec un doigt enregistré et un doigt inconnu)."
+        }
+      },
+      "pick_events": {
+        "title": "Attribuer les événements capturés",
+        "description": "Reçus du lecteur :\n{captured}\n\nAvertissements : {warnings}",
+        "data": {
+          "matched": "Doigt reconnu",
+          "unmatched": "Doigt non reconnu",
+          "enrollment_scan": "Lecture d'enregistrement",
+          "enrollment_done": "Enregistrement terminé",
+          "enrollment_failed": "Échec de l'enregistrement"
+        }
+      }
+    },
+    "error": {
+      "missing_params": "Il manque des paramètres requis à ce service ({missing}).",
+      "invalid_event": "Les noms d'événements ESPHome commencent par `esphome.`.",
+      "nothing_captured": "Aucun événement n'a été reçu de cet appareil. Vérifiez le YAML de l'ESP ou saisissez les noms manuellement."
+    },
+    "progress": {
+      "listen": "Écoute pendant {seconds} secondes. Touchez maintenant le capteur d'empreintes."
+    }
+  },
+  "config_subentries": {
+    "user": {
+      "entry_type": "Utilisateur",
+      "initiate_flow": {
+        "user": "Ajouter un utilisateur",
+        "reconfigure": "Gérer les doigts"
+      },
+      "step": {
+        "user": {
+          "title": "Ajouter un utilisateur",
+          "description": "Associez une personne ou saisissez simplement un nom.",
+          "data": {
+            "person_entity_id": "Personne",
+            "name": "Nom"
+          },
+          "data_description": {
+            "name": "Facultatif si une personne est sélectionnée."
+          }
+        },
+        "reconfigure": {
+          "title": "Gérer {user}",
+          "description": "Doigts enregistrés : {fingers}",
+          "menu_options": {
+            "enroll_finger": "Enregistrer un doigt",
+            "assign_slot": "Attribuer un emplacement existant",
+            "remove_finger": "Retirer un doigt",
+            "rename": "Renommer"
+          }
+        },
+        "enroll_finger": {
+          "title": "Enregistrer un doigt pour {user}",
+          "description": "Les doigts marqués ✓ sont déjà enregistrés (avec leur emplacement). En choisir un le réenregistre et remplace son empreinte.",
+          "data": {
+            "finger": "Doigt",
+            "num_scans": "Nombre de lectures"
+          }
+        },
+        "assign_slot": {
+          "title": "Attribuer un emplacement existant à {user}",
+          "description": "Associez un emplacement enregistré en dehors de Home Assistant à l'un des doigts de {user}. Les doigts marqués ✓ sont déjà enregistrés.",
+          "data": {
+            "slot": "Emplacement (finger_id)",
+            "finger": "Doigt"
+          }
+        },
+        "remove_finger": {
+          "title": "Retirer un doigt de {user}",
+          "description": "Doigts enregistrés : {fingers}. L'empreinte est également supprimée du lecteur.",
+          "data": {
+            "finger": "Doigt"
+          }
+        },
+        "rename": {
+          "title": "Renommer {user}",
+          "data": {
+            "name": "Nom"
+          }
+        },
+        "confirm_replace": {
+          "title": "Remplacer {finger} de {user} ?",
+          "description": "{finger} est déjà enregistré dans l'emplacement {slot}. Continuez pour le réenregistrer : la nouvelle empreinte remplace l'ancienne une fois toutes les lectures réussies. Si l'enregistrement échoue, l'ancienne empreinte est conservée."
+        }
+      },
+      "progress": {
+        "enroll": "{user} : posez le doigt ({finger}) sur le lecteur {num_scans} fois, en le soulevant entre chaque lecture."
+      },
+      "error": {
+        "name_required": "Sélectionnez une personne ou saisissez un nom.",
+        "already_configured": "Cet utilisateur existe déjà.",
+        "slot_in_use": "Cet emplacement est déjà attribué.",
+        "finger_enrolled": "Ce doigt est déjà enregistré (✓). Retirez-le d'abord pour le réenregistrer."
+      },
+      "abort": {
+        "not_loaded": "Le lecteur n'est pas chargé.",
+        "enrolled": "{user} : {finger} enregistré dans l'emplacement {slot}.",
+        "enroll_failed": "L'enregistrement pour {user} a échoué : {error}",
+        "assigned": "Emplacement {slot} attribué à {finger} de {user}.",
+        "removed": "Doigt retiré.",
+        "no_fingers": "{user} n'a aucun doigt enregistré.",
+        "all_fingers_enrolled": "Tous les doigts de {user} sont enregistrés. Retirez-en un pour le réenregistrer.",
+        "rename_person": "{user} est associé à une personne et utilise son nom. Renommez plutôt la personne."
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "scan": {
+        "name": "Lecture",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "matched": "Reconnu",
+              "unmatched": "Non reconnu"
+            }
+          }
+        }
+      },
+      "enrollment": {
+        "name": "Enregistrement",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "scan": "Lecture",
+              "done": "Terminé",
+              "failed": "Échec"
+            }
+          }
+        }
+      },
+      "user_fingerprint": {
+        "name": "Empreinte",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "matched": "Reconnue",
+              "enrolled": "Enregistrée",
+              "enrollment_failed": "Échec de l'enregistrement"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "enrolled": {
+        "name": "Doigts enregistrés",
+        "unit_of_measurement": "doigts"
+      },
+      "last_user": {
+        "name": "Dernier utilisateur"
+      },
+      "last_finger": {
+        "name": "Dernier doigt",
+        "state": {
+          "left_thumb": "Pouce gauche",
+          "left_index": "Index gauche",
+          "left_middle": "Majeur gauche",
+          "left_ring": "Annulaire gauche",
+          "left_little": "Auriculaire gauche",
+          "right_thumb": "Pouce droit",
+          "right_index": "Index droit",
+          "right_middle": "Majeur droit",
+          "right_ring": "Annulaire droit",
+          "right_little": "Auriculaire droit"
+        }
+      },
+      "user_enrolled": {
+        "name": "Doigts enregistrés",
+        "unit_of_measurement": "doigts"
+      },
+      "user_fingers": {
+        "name": "Doigts"
+      },
+      "user_last_scan": {
+        "name": "Dernière lecture"
+      },
+      "finger_slot": {
+        "name": "Emplacement"
+      },
+      "finger_last_match": {
+        "name": "Dernière reconnaissance"
+      }
+    }
+  },
+  "selector": {
+    "finger": {
+      "options": {
+        "left_thumb": "Pouce gauche",
+        "left_index": "Index gauche",
+        "left_middle": "Majeur gauche",
+        "left_ring": "Annulaire gauche",
+        "left_little": "Auriculaire gauche",
+        "right_thumb": "Pouce droit",
+        "right_index": "Index droit",
+        "right_middle": "Majeur droit",
+        "right_ring": "Annulaire droit",
+        "right_little": "Auriculaire droit"
+      }
+    },
+    "led_state": {
+      "options": {
+        "breathing": "Respiration",
+        "flashing": "Clignotant",
+        "always_on": "Toujours allumée",
+        "always_off": "Toujours éteinte",
+        "gradual_on": "Allumage progressif",
+        "gradual_off": "Extinction progressive"
+      }
+    },
+    "led_color": {
+      "options": {
+        "red": "Rouge",
+        "blue": "Bleu",
+        "purple": "Violet",
+        "green": "Vert",
+        "yellow": "Jaune",
+        "cyan": "Cyan",
+        "white": "Blanc"
+      }
+    }
+  },
+  "issues": {
+    "unknown_slot": {
+      "title": "Empreinte non attribuée sur {reader}",
+      "description": "L'emplacement {slot} a été reconnu mais n'est associé à aucun utilisateur. Ouvrez l'intégration, choisissez un utilisateur → Gérer les doigts → Attribuer un emplacement existant."
+    }
+  },
+  "exceptions": {
+    "reader_full": {
+      "message": "Plus aucun emplacement libre sur le lecteur."
+    },
+    "enroll_events_missing": {
+      "message": "L'événement de fin d'enregistrement n'est pas associé ; impossible de suivre l'enregistrement."
+    },
+    "unknown_user": {
+      "message": "Utilisateur inconnu."
+    },
+    "enroll_in_progress": {
+      "message": "Un enregistrement est déjà en cours."
+    },
+    "action_not_mapped": {
+      "message": "L'action {action} n'est associée à aucun service de l'ESP."
+    },
+    "esp_unavailable": {
+      "message": "Le service {service} de l'ESP n'est pas disponible (appareil hors ligne ?)."
+    },
+    "reader_required": {
+      "message": "Plusieurs lecteurs sont configurés ; sélectionnez-en un."
+    },
+    "unknown_reader": {
+      "message": "{reader} n'est pas un lecteur d'empreintes."
+    },
+    "finger_required": {
+      "message": "Indiquez un finger_id, ou un utilisateur et un doigt."
+    },
+    "finger_not_enrolled": {
+      "message": "Ce doigt n'est pas enregistré."
+    },
+    "finger_already_enrolled": {
+      "message": "{finger} de {user} est déjà enregistré. Retirez-le d'abord pour le réenregistrer."
+    }
+  },
+  "services": {
+    "enroll": {
+      "name": "Enregistrer un doigt",
+      "description": "Enregistre un doigt d'un utilisateur dans un emplacement libre et attend la fin de l'opération.",
+      "fields": {
+        "reader": {
+          "name": "Lecteur",
+          "description": "Appareil lecteur d'empreintes. Facultatif s'il n'y a qu'un seul lecteur."
+        },
+        "user": {
+          "name": "Utilisateur",
+          "description": "Nom d'utilisateur, ID d'entité de la personne ou ID de sous-entrée."
+        },
+        "finger": {
+          "name": "Doigt",
+          "description": "Doigt à enregistrer."
+        },
+        "num_scans": {
+          "name": "Lectures",
+          "description": "Nombre de lectures."
+        },
+        "timeout": {
+          "name": "Délai d'attente",
+          "description": "Durée d'attente maximale de l'enregistrement."
+        },
+        "replace": {
+          "name": "Remplacer",
+          "description": "Réenregistrer le doigt si l'utilisateur l'a déjà (même emplacement). Sinon, un doigt déjà enregistré est refusé."
+        }
+      }
+    },
+    "cancel_enroll": {
+      "name": "Annuler l'enregistrement",
+      "description": "Annule l'enregistrement en cours.",
+      "fields": {
+        "reader": {
+          "name": "Lecteur",
+          "description": "Appareil lecteur d'empreintes."
+        }
+      }
+    },
+    "delete": {
+      "name": "Supprimer un doigt",
+      "description": "Supprime un doigt du lecteur ainsi que son association.",
+      "fields": {
+        "reader": {
+          "name": "Lecteur",
+          "description": "Appareil lecteur d'empreintes."
+        },
+        "user": {
+          "name": "Utilisateur",
+          "description": "Nom d'utilisateur, ID d'entité de la personne ou ID de sous-entrée."
+        },
+        "finger": {
+          "name": "Doigt",
+          "description": "Doigt de l'utilisateur."
+        },
+        "finger_id": {
+          "name": "Emplacement",
+          "description": "Emplacement brut (finger_id), à la place de l'utilisateur et du doigt."
+        }
+      }
+    },
+    "delete_all": {
+      "name": "Supprimer tous les doigts",
+      "description": "Efface toutes les empreintes du lecteur et toutes les associations.",
+      "fields": {
+        "reader": {
+          "name": "Lecteur",
+          "description": "Appareil lecteur d'empreintes."
+        },
+        "confirm": {
+          "name": "Confirmer",
+          "description": "Doit être activé."
+        }
+      }
+    },
+    "led_control": {
+      "name": "Contrôle de la LED",
+      "description": "Pilote la LED aura (R503 et similaires).",
+      "fields": {
+        "reader": {
+          "name": "Lecteur",
+          "description": "Appareil lecteur d'empreintes."
+        },
+        "state": {
+          "name": "État",
+          "description": "Effet de la LED."
+        },
+        "color": {
+          "name": "Couleur",
+          "description": "Couleur de la LED."
+        },
+        "speed": {
+          "name": "Vitesse",
+          "description": "Vitesse de l'effet (0-255)."
+        },
+        "count": {
+          "name": "Nombre",
+          "description": "Répétitions, 0 = infini."
+        }
+      }
+    }
+  },
+  "device": {
+    "left_thumb": {
+      "name": "Pouce gauche"
+    },
+    "left_index": {
+      "name": "Index gauche"
+    },
+    "left_middle": {
+      "name": "Majeur gauche"
+    },
+    "left_ring": {
+      "name": "Annulaire gauche"
+    },
+    "left_little": {
+      "name": "Auriculaire gauche"
+    },
+    "right_thumb": {
+      "name": "Pouce droit"
+    },
+    "right_index": {
+      "name": "Index droit"
+    },
+    "right_middle": {
+      "name": "Majeur droit"
+    },
+    "right_ring": {
+      "name": "Annulaire droit"
+    },
+    "right_little": {
+      "name": "Auriculaire droit"
+    }
+  },
+  "triggers": {
+    "matched": {
+      "name": "Empreinte reconnue",
+      "description": "Se déclenche lorsque le doigt d'un utilisateur enregistré est reconnu.",
+      "fields": {
+        "users": {
+          "name": "Utilisateurs",
+          "description": "Uniquement ces utilisateurs. Laissez vide pour n'importe quel utilisateur."
+        },
+        "fingers": {
+          "name": "Doigts",
+          "description": "Uniquement ces doigts. Laissez vide pour n'importe quel doigt."
+        },
+        "readers": {
+          "name": "Lecteurs",
+          "description": "Uniquement ces lecteurs. Laissez vide pour n'importe quel lecteur."
+        }
+      }
+    },
+    "unknown_finger": {
+      "name": "Doigt inconnu",
+      "description": "Se déclenche lorsqu'un doigt n'est pas reconnu, ou correspond à une empreinte attribuée à aucun utilisateur.",
+      "fields": {
+        "readers": {
+          "name": "Lecteurs",
+          "description": "Uniquement ces lecteurs. Laissez vide pour n'importe quel lecteur."
+        }
+      }
+    },
+    "enrolled": {
+      "name": "Doigt enregistré",
+      "description": "Se déclenche lorsqu'un doigt a été enregistré.",
+      "fields": {
+        "users": {
+          "name": "Utilisateurs",
+          "description": "Uniquement ces utilisateurs. Laissez vide pour n'importe quel utilisateur."
+        },
+        "fingers": {
+          "name": "Doigts",
+          "description": "Uniquement ces doigts. Laissez vide pour n'importe quel doigt."
+        },
+        "readers": {
+          "name": "Lecteurs",
+          "description": "Uniquement ces lecteurs. Laissez vide pour n'importe quel lecteur."
+        }
+      }
+    },
+    "enrollment_failed": {
+      "name": "Échec de l'enregistrement",
+      "description": "Se déclenche lorsque l'enregistrement d'un doigt échoue.",
+      "fields": {
+        "users": {
+          "name": "Utilisateurs",
+          "description": "Uniquement ces utilisateurs. Laissez vide pour n'importe quel utilisateur."
+        },
+        "readers": {
+          "name": "Lecteurs",
+          "description": "Uniquement ces lecteurs. Laissez vide pour n'importe quel lecteur."
+        }
+      }
+    }
+  },
+  "conditions": {
+    "scanned_by": {
+      "name": "Empreinte lue par",
+      "description": "Vérifie si la lecture d'empreinte qui a lancé l'automatisation provient de l'un de ces utilisateurs et/ou doigts. Non remplie si l'automatisation n'a pas été lancée par un déclencheur Fingerprinted, ou si le doigt n'a pas d'utilisateur.",
+      "fields": {
+        "users": {
+          "name": "Utilisateurs",
+          "description": "L'un de ces utilisateurs. Laissez vide pour n'importe quel utilisateur."
+        },
+        "fingers": {
+          "name": "Doigts",
+          "description": "L'un de ces doigts. Laissez vide pour n'importe quel doigt."
+        }
+      }
+    }
+  }
+}

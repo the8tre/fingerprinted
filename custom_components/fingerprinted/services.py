@@ -43,6 +43,7 @@ ENROLL_SCHEMA = probatio.Schema(
         probatio.Optional("timeout", default=ENROLL_TIMEOUT): probatio.All(
             probatio.Coerce(int), probatio.Range(10, 300)
         ),
+        probatio.Optional("replace", default=False): cv.boolean,
     }
 )
 DELETE_SCHEMA = probatio.All(
@@ -130,6 +131,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
             call.data[ATTR_FINGER],
             call.data["num_scans"],
             call.data["timeout"],
+            replace=call.data["replace"],
         )
         return {ATTR_FINGER_ID: slot}
 

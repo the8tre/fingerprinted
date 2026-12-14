@@ -40,6 +40,10 @@ enroll:
           min: 10
           max: 300
           unit_of_measurement: s
+    replace:
+      default: false
+      selector:
+        boolean:
 cancel_enroll:
   fields:
     reader: *reader

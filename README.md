@@ -99,11 +99,11 @@ enroll and removed with the finger:
 
 | Action | Fields |
 |---|---|
-| `fingerprinted.enroll` | `user` (name, `person.*` or user id), `finger`, `num_scans`, `timeout`. Returns `{finger_id}` |
+| `fingerprinted.enroll` | `user` (name, `person.*` or user id), `finger`, `num_scans`, `timeout`, `replace`. Returns `{finger_id}`. An enrolled finger is refused unless `replace: true`, which enrolls it again in its own slot |
 | `fingerprinted.cancel_enroll` | — |
 | `fingerprinted.delete` | `user` + `finger`, or `finger_id` |
 | `fingerprinted.delete_all` | `confirm: true` |
-| `fingerprinted.led_control` | `state`, `color`, `speed`, `count` (aura LED readers only) |
+| `fingerprinted.led_control` | `state` (default `flashing`), `color`, `speed`, `count` (aura LED readers only) |
 
 ## Automation triggers
 

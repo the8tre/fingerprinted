@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import issue_registry as ir
 import pytest
 from pytest_homeassistant_custom_component.common import async_capture_events
@@ -283,3 +283,29 @@ async def test_reader_targeted_by_device(
             {"reader": esp.device_id, "state": "always_on"},
             blocking=True,
         )
+
+
+async def test_enroll_rejects_enrolled_finger(
+    hass: HomeAssistant, esp: FakeFingerprintReader, loaded
+) -> None:
+    """The enroll action refuses a finger the user already has."""
+    with pytest.raises(ServiceValidationError) as err:
+        await hass.services.async_call(
+            DOMAIN, "enroll", {"user": "Alice", "finger": "right_index"}, blocking=True
+        )
+    assert err.value.translation_key == "finger_already_enrolled"
+    assert not esp.calls  # nothing sent to the reader
+
+
+async def test_enroll_replace_reuses_slot(
+    hass: HomeAssistant, esp: FakeFingerprintReader, loaded
+) -> None:
+    """With replace, an enrolled finger is enrolled again in the same slot."""
+    response = await hass.services.async_call(
+        DOMAIN,
+        "enroll",
+        {"user": "Alice", "finger": "right_index", "replace": True},
+        blocking=True,
+        return_response=True,
+    )
+    assert response == {"finger_id": 3}

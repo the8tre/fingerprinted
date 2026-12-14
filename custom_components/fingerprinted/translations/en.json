@@ -69,6 +69,15 @@
   },
   "options": {
     "step": {
+      "init": {
+        "title": "Reader settings",
+        "description": "Events this reader listens to:\n{events}",
+        "menu_options": {
+          "events": "Edit event names",
+          "listen": "Capture events from the reader",
+          "actions": "Edit actions and capacity"
+        }
+      },
       "actions": {
         "title": "Map reader actions",
         "description": "Pick the ESPHome API service that implements each action. Services found on this device: {services}.\n\n{missing}",
@@ -140,8 +149,8 @@
           }
         },
         "reconfigure": {
-          "title": "Manage fingers",
-          "description": "Enrolled: {fingers}",
+          "title": "Manage {user}",
+          "description": "Enrolled fingers: {fingers}",
           "menu_options": {
             "enroll_finger": "Enroll a finger",
             "assign_slot": "Assign an existing slot",
@@ -150,50 +159,57 @@
           }
         },
         "enroll_finger": {
-          "title": "Enroll a finger",
-          "description": "Enrolled: {fingers}. Re-enrolling a finger replaces it.",
+          "title": "Enroll a finger for {user}",
+          "description": "Fingers marked ✓ are already enrolled (with their slot). Picking one enrolls it again and replaces its fingerprint.",
           "data": {
             "finger": "Finger",
             "num_scans": "Number of scans"
           }
         },
         "assign_slot": {
-          "title": "Assign an existing slot",
-          "description": "Map a slot enrolled outside Home Assistant to a finger.",
+          "title": "Assign an existing slot to {user}",
+          "description": "Map a slot enrolled outside Home Assistant to one of {user}'s fingers. Fingers marked ✓ are already enrolled.",
           "data": {
             "slot": "Slot (finger_id)",
             "finger": "Finger"
           }
         },
         "remove_finger": {
-          "title": "Remove a finger",
-          "description": "The fingerprint is also deleted from the reader.",
+          "title": "Remove a finger from {user}",
+          "description": "Enrolled fingers: {fingers}. The fingerprint is also deleted from the reader.",
           "data": {
             "finger": "Finger"
           }
         },
         "rename": {
-          "title": "Rename",
+          "title": "Rename {user}",
           "data": {
             "name": "Name"
           }
+        },
+        "confirm_replace": {
+          "title": "Replace {user}'s {finger}?",
+          "description": "{finger} is already enrolled in slot {slot}. Continue to enroll it again: the new fingerprint replaces the old one once all scans succeed. If enrollment fails, the old fingerprint is kept."
         }
       },
       "progress": {
-        "enroll": "Place the finger on the reader {num_scans} time(s), lifting it between scans."
+        "enroll": "{user}: place the finger ({finger}) on the reader {num_scans} time(s), lifting it between scans."
       },
       "error": {
         "name_required": "Select a person or enter a name.",
         "already_configured": "This user already exists.",
-        "slot_in_use": "This slot is already assigned."
+        "slot_in_use": "This slot is already assigned.",
+        "finger_enrolled": "This finger is already enrolled (✓). Remove it first to enroll it again."
       },
       "abort": {
         "not_loaded": "The reader is not loaded.",
-        "enrolled": "{finger} enrolled in slot {slot}.",
-        "enroll_failed": "Enrollment failed: {error}",
-        "assigned": "Slot assigned.",
+        "enrolled": "{user}: {finger} enrolled in slot {slot}.",
+        "enroll_failed": "Enrollment for {user} failed: {error}",
+        "assigned": "Slot {slot} assigned to {user}'s {finger}.",
         "removed": "Finger removed.",
-        "no_fingers": "This user has no enrolled finger."
+        "no_fingers": "{user} has no enrolled finger.",
+        "all_fingers_enrolled": "All of {user}'s fingers are enrolled. Remove one to enroll it again.",
+        "rename_person": "{user} is linked to a person and uses the person's name. Rename the person instead."
       }
     }
   },
@@ -349,6 +365,9 @@
     },
     "finger_not_enrolled": {
       "message": "This finger isn't enrolled."
+    },
+    "finger_already_enrolled": {
+      "message": "{user}'s {finger} is already enrolled. Remove it first to enroll it again."
     }
   },
   "services": {
@@ -375,6 +394,10 @@
         "timeout": {
           "name": "Timeout",
           "description": "Max wait for the enrollment."
+        },
+        "replace": {
+          "name": "Replace",
+          "description": "Enroll the finger again if the user already has it (same slot). Otherwise an enrolled finger is refused."
         }
       }
     },

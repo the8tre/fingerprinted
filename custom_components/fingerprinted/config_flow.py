@@ -17,6 +17,7 @@ from homeassistant.config_entries import (
 from homeassistant.const import CONF_NAME, MATCH_ALL
 from homeassistant.core import Event, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import translation
 from homeassistant.helpers.selector import (
     BooleanSelector,
     EntitySelector,
@@ -91,6 +92,8 @@ class _MappingSteps:
     _capacity: int
     _captured: dict[str, set[str]]
     _listen_task: asyncio.Task[None] | None = None
+    # First setup walks every page; the options flow edits one page and saves.
+    _chain = True
 
     async def _async_finish(self) -> Any:
         raise NotImplementedError
@@ -126,7 +129,9 @@ class _MappingSteps:
             if not errors:
                 self._actions = actions
                 self._capacity = int(user_input[CONF_CAPACITY])
-                return await self.async_step_events()
+                if self._chain:
+                    return await self.async_step_events()
+                return await self._async_finish()
 
         services = node_services(self.hass, self._device_name)
         options = [SelectOptionDict(value=NOT_MAPPED, label="— not mapped —")] + [
@@ -363,10 +368,12 @@ class FingerprintedConfigFlow(_MappingSteps, ConfigFlow, domain=DOMAIN):
 class FingerprintedOptionsFlow(_MappingSteps, OptionsFlow):
     """Edit the action/event mapping of a reader."""
 
+    _chain = False
+
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Start from the current mapping."""
+        """Start from the current mapping: pick what to edit."""
         entry = self.config_entry
         self._device_name = entry.data[CONF_DEVICE_NAME]
         self._esphome_device_id = entry.data[CONF_ESPHOME_DEVICE_ID]
@@ -374,7 +381,21 @@ class FingerprintedOptionsFlow(_MappingSteps, OptionsFlow):
         self._events = dict(entry.options.get(CONF_EVENTS, {}))
         self._capacity = int(entry.options.get(CONF_CAPACITY, DEFAULT_CAPACITY))
         self._captured = {}
-        return await self.async_step_actions()
+        prefix = f"component.{DOMAIN}.options.step.events.data."
+        labels = await translation.async_get_translations(
+            self.hass, self.hass.config.language, "options", {DOMAIN}
+        )
+        return self.async_show_menu(
+            step_id="init",
+            menu_options=["events", "listen", "actions"],
+            description_placeholders={
+                "events": "\n".join(
+                    f"- {labels.get(prefix + kind, kind)}: "
+                    f"`{self._events.get(kind) or '—'}`"
+                    for kind in EVENT_KINDS
+                )
+            },
+        )
 
     async def _async_finish(self) -> ConfigFlowResult:
         return self.async_create_entry(data=self._mapping())
@@ -390,6 +411,8 @@ class UserSubentryFlow(ConfigSubentryFlow):
         self._task: asyncio.Task[int] | None = None
         self._slot: int | None = None
         self._error = ""
+        self._labels: dict[str, str] | None = None
+        self._replace = False
 
     # -- add ---------------------------------------------------------
 
@@ -444,16 +467,71 @@ class UserSubentryFlow(ConfigSubentryFlow):
         """Pick what to manage."""
         return self.async_show_menu(
             step_id="reconfigure",
-            menu_options=["enroll_finger", "assign_slot", "remove_finger", "rename"],
-            description_placeholders={"fingers": self._fingers_text()},
+            menu_options=[
+                "enroll_finger",
+                "assign_slot",
+                "remove_finger",
+                # A person-linked user is named after the person: no renaming.
+                *([] if self._is_person() else ["rename"]),
+            ],
+            description_placeholders=await self._placeholders(),
         )
+
+    def _is_person(self) -> bool:
+        return self._get_reconfigure_subentry().data.get(CONF_KIND) == KIND_PERSON
 
     def _fingers(self) -> dict[str, int]:
         return dict(self._get_reconfigure_subentry().data.get(CONF_FINGERS, {}))
 
-    def _fingers_text(self) -> str:
+    def _free_fingers(self) -> list[str]:
+        """Fingers not enrolled yet: a finger can only be enrolled once."""
+        enrolled = self._fingers()
+        return [f for f in FINGERS if f not in enrolled]
+
+    async def _marked_finger_selector(self) -> SelectSelector:
+        """All fingers, the enrolled ones marked (options can't be disabled)."""
+        enrolled = self._fingers()
+        options = []
+        for finger in FINGERS:
+            label = await self._label(finger)
+            if finger in enrolled:
+                label = f"{label} ✓ #{enrolled[finger]}"
+            options.append(SelectOptionDict(value=finger, label=label))
+        return SelectSelector(
+            SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN)
+        )
+
+    async def _abort_all_enrolled(self) -> SubentryFlowResult:
+        return self.async_abort(
+            reason="all_fingers_enrolled",
+            description_placeholders=await self._placeholders(),
+        )
+
+    async def _label(self, finger: str) -> str:
+        """Translated finger name ("Left thumb"), as in the finger selector."""
+        if self._labels is None:
+            prefix = f"component.{DOMAIN}.selector.finger.options."
+            strings = await translation.async_get_translations(
+                self.hass, self.hass.config.language, "selector", {DOMAIN}
+            )
+            self._labels = {
+                k.removeprefix(prefix): v
+                for k, v in strings.items()
+                if k.startswith(prefix)
+            }
+        return self._labels.get(finger) or finger.replace("_", " ").capitalize()
+
+    async def _placeholders(self, **extra: str) -> dict[str, str]:
+        """Placeholders shared by every manage step: the user and their fingers."""
         fingers = self._fingers()
-        return ", ".join(f"{f} (#{s})" for f, s in fingers.items()) or "none"
+        text = ", ".join(
+            [f"{await self._label(f)} (#{slot})" for f, slot in fingers.items()]
+        )
+        return {
+            "user": self._get_reconfigure_subentry().title,
+            "fingers": text or "none",
+            **extra,
+        }
 
     def _reader(self) -> Any:
         entry = self._get_entry()
@@ -467,15 +545,21 @@ class UserSubentryFlow(ConfigSubentryFlow):
         """Choose the finger to enroll."""
         if self._reader() is None:
             return self.async_abort(reason="not_loaded")
+        if not self._free_fingers():
+            return await self._abort_all_enrolled()
+        errors: dict[str, str] = {}
         if user_input is not None:
             self._finger = user_input["finger"]
             self._num_scans = int(user_input["num_scans"])
+            self._replace = self._finger in self._fingers()
+            if self._replace:
+                return await self.async_step_confirm_replace()
             return await self.async_step_enroll_progress()
         return self.async_show_form(
             step_id="enroll_finger",
             data_schema=probatio.Schema(
                 {
-                    probatio.Required("finger"): _finger_selector(),
+                    probatio.Required("finger"): await self._marked_finger_selector(),
                     probatio.Required("num_scans", default=2): NumberSelector(
                         NumberSelectorConfig(
                             min=1, max=6, mode=NumberSelectorMode.SLIDER
@@ -483,7 +567,23 @@ class UserSubentryFlow(ConfigSubentryFlow):
                     ),
                 }
             ),
-            description_placeholders={"fingers": self._fingers_text()},
+            errors=errors,
+            description_placeholders=await self._placeholders(),
+        )
+
+    async def async_step_confirm_replace(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Confirm enrolling an enrolled finger again (replaces its print)."""
+        if user_input is not None:
+            return await self.async_step_enroll_progress()
+        return self.async_show_form(
+            step_id="confirm_replace",
+            data_schema=probatio.Schema({}),
+            description_placeholders=await self._placeholders(
+                finger=await self._label(self._finger),
+                slot=str(self._fingers()[self._finger]),
+            ),
         )
 
     async def async_step_enroll_progress(
@@ -503,13 +603,17 @@ class UserSubentryFlow(ConfigSubentryFlow):
                     on_scan=lambda scans: self.async_update_progress(
                         min(scans / num, 1)
                     ),
+                    replace=self._replace,
                 )
             )
         if not self._task.done():
             return self.async_show_progress(
                 step_id="enroll_progress",
                 progress_action="enroll",
-                description_placeholders={"num_scans": str(self._num_scans)},
+                description_placeholders=await self._placeholders(
+                    num_scans=str(self._num_scans),
+                    finger=await self._label(self._finger),
+                ),
                 progress_task=self._task,
             )
         try:
@@ -527,7 +631,9 @@ class UserSubentryFlow(ConfigSubentryFlow):
         """Enrollment succeeded."""
         return self.async_abort(
             reason="enrolled",
-            description_placeholders={"finger": self._finger, "slot": str(self._slot)},
+            description_placeholders=await self._placeholders(
+                finger=await self._label(self._finger), slot=str(self._slot)
+            ),
         )
 
     async def async_step_enroll_failed(
@@ -535,7 +641,8 @@ class UserSubentryFlow(ConfigSubentryFlow):
     ) -> SubentryFlowResult:
         """Enrollment failed."""
         return self.async_abort(
-            reason="enroll_failed", description_placeholders={"error": self._error}
+            reason="enroll_failed",
+            description_placeholders=await self._placeholders(error=self._error),
         )
 
     async def async_step_assign_slot(
@@ -545,10 +652,14 @@ class UserSubentryFlow(ConfigSubentryFlow):
         reader = self._reader()
         if reader is None:
             return self.async_abort(reason="not_loaded")
+        if not self._free_fingers():
+            return await self._abort_all_enrolled()
         errors: dict[str, str] = {}
         if user_input is not None:
             slot = int(user_input["slot"])
-            if slot in reader.index:
+            if user_input["finger"] in self._fingers():
+                errors["finger"] = "finger_enrolled"
+            elif slot in reader.index:
                 errors["slot"] = "slot_in_use"
             else:
                 reader.async_assign(
@@ -556,7 +667,12 @@ class UserSubentryFlow(ConfigSubentryFlow):
                     user_input["finger"],
                     slot,
                 )
-                return self.async_abort(reason="assigned")
+                return self.async_abort(
+                    reason="assigned",
+                    description_placeholders=await self._placeholders(
+                        finger=await self._label(user_input["finger"]), slot=str(slot)
+                    ),
+                )
         return self.async_show_form(
             step_id="assign_slot",
             data_schema=probatio.Schema(
@@ -566,10 +682,11 @@ class UserSubentryFlow(ConfigSubentryFlow):
                             min=0, max=reader.capacity, mode=NumberSelectorMode.BOX
                         )
                     ),
-                    probatio.Required("finger"): _finger_selector(),
+                    probatio.Required("finger"): await self._marked_finger_selector(),
                 }
             ),
             errors=errors,
+            description_placeholders=await self._placeholders(),
         )
 
     async def async_step_remove_finger(
@@ -578,7 +695,9 @@ class UserSubentryFlow(ConfigSubentryFlow):
         """Remove a finger (also deleted on the reader)."""
         fingers = self._fingers()
         if not fingers:
-            return self.async_abort(reason="no_fingers")
+            return self.async_abort(
+                reason="no_fingers", description_placeholders=await self._placeholders()
+            )
         if user_input is not None:
             fingers.pop(user_input["finger"], None)
             sub = self._get_reconfigure_subentry()
@@ -593,13 +712,19 @@ class UserSubentryFlow(ConfigSubentryFlow):
             data_schema=probatio.Schema(
                 {probatio.Required("finger"): _finger_selector(list(fingers))}
             ),
+            description_placeholders=await self._placeholders(),
         )
 
     async def async_step_rename(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        """Rename the user."""
+        """Rename the user (plain-name users only)."""
         sub = self._get_reconfigure_subentry()
+        if self._is_person():
+            return self.async_abort(
+                reason="rename_person",
+                description_placeholders=await self._placeholders(),
+            )
         if user_input is not None:
             name = user_input[CONF_USER_NAME].strip()
             return self.async_update_and_abort(
@@ -610,4 +735,5 @@ class UserSubentryFlow(ConfigSubentryFlow):
             data_schema=probatio.Schema(
                 {probatio.Required(CONF_USER_NAME, default=sub.title): TextSelector()}
             ),
+            description_placeholders=await self._placeholders(),
         )
