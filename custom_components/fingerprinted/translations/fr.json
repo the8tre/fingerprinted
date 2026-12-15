@@ -139,13 +139,24 @@
       "step": {
         "user": {
           "title": "Ajouter un utilisateur",
-          "description": "Associez une personne ou saisissez simplement un nom.",
+          "description": "Associez une personne Home Assistant, ou saisissez un simple nom pour quelqu'un qui n'en a pas.",
+          "menu_options": {
+            "person": "Associer une personne",
+            "name": "Saisir un nom"
+          }
+        },
+        "person": {
+          "title": "Ajouter une personne",
+          "description": "L'utilisateur porte le nom de la personne et suit ses changements de nom.",
           "data": {
-            "person_entity_id": "Personne",
+            "person_entity_id": "Personne"
+          }
+        },
+        "name": {
+          "title": "Ajouter un utilisateur par son nom",
+          "description": "Pour quelqu'un qui n'est pas une personne dans Home Assistant.",
+          "data": {
             "name": "Nom"
-          },
-          "data_description": {
-            "name": "Facultatif si une personne est sélectionnée."
           }
         },
         "reconfigure": {
@@ -196,7 +207,7 @@
         "enroll": "{user} : posez le doigt ({finger}) sur le lecteur {num_scans} fois, en le soulevant entre chaque lecture."
       },
       "error": {
-        "name_required": "Sélectionnez une personne ou saisissez un nom.",
+        "name_required": "Saisissez un nom.",
         "already_configured": "Cet utilisateur existe déjà.",
         "slot_in_use": "Cet emplacement est déjà attribué.",
         "finger_enrolled": "Ce doigt est déjà enregistré (✓). Retirez-le d'abord pour le réenregistrer."

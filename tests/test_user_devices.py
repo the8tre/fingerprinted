@@ -92,6 +92,9 @@ async def test_new_user_gets_device_without_reload(hass: HomeAssistant, loaded) 
     result = await hass.config_entries.subentries.async_init(
         (loaded.entry_id, SUBENTRY_USER), context={"source": SOURCE_USER}
     )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"next_step_id": "name"}
+    )
     await hass.config_entries.subentries.async_configure(
         result["flow_id"], {"name": "Bob"}
     )
