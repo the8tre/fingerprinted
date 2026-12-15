@@ -111,3 +111,7 @@ To edit the fake, change `esphome/fake-reader.yaml` and run
 2. In VS Code, run the launch profile **debugpy: Attach Docker** (port 5679).
 
 To debug a test, open the test file and run **pytest: current file**.
+
+## Releasing
+
+See [RELEASE.md](RELEASE.md).

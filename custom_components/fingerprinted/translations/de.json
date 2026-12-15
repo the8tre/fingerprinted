@@ -139,13 +139,24 @@
       "step": {
         "user": {
           "title": "Benutzer hinzufügen",
-          "description": "Verknüpfe eine Person oder gib einfach einen Namen ein.",
+          "description": "Verknüpfe eine Home Assistant-Person oder gib einen einfachen Namen für jemanden ohne Person ein.",
+          "menu_options": {
+            "person": "Person verknüpfen",
+            "name": "Namen eingeben"
+          }
+        },
+        "person": {
+          "title": "Person hinzufügen",
+          "description": "Der Benutzer trägt den Namen der Person und folgt Umbenennungen der Person.",
           "data": {
-            "person_entity_id": "Person",
+            "person_entity_id": "Person"
+          }
+        },
+        "name": {
+          "title": "Benutzer per Namen hinzufügen",
+          "description": "Für jemanden, der in Home Assistant keine Person ist.",
+          "data": {
             "name": "Name"
-          },
-          "data_description": {
-            "name": "Optional, wenn eine Person ausgewählt ist."
           }
         },
         "reconfigure": {
@@ -196,7 +207,7 @@
         "enroll": "{user}: Lege den Finger ({finger}) {num_scans}-mal auf den Leser und hebe ihn zwischen den Scans jeweils an."
       },
       "error": {
-        "name_required": "Wähle eine Person aus oder gib einen Namen ein.",
+        "name_required": "Gib einen Namen ein.",
         "already_configured": "Dieser Benutzer existiert bereits.",
         "slot_in_use": "Dieser Speicherplatz ist bereits zugeordnet.",
         "finger_enrolled": "Dieser Finger ist bereits angelernt (✓). Entferne ihn zuerst, um ihn erneut anzulernen."
