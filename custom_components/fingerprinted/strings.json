@@ -139,13 +139,24 @@
       "step": {
         "user": {
           "title": "Add user",
-          "description": "Link a person, or enter a plain name.",
+          "description": "Link a Home Assistant person, or enter a plain name for someone without one.",
+          "menu_options": {
+            "person": "Link a person",
+            "name": "Enter a name"
+          }
+        },
+        "person": {
+          "title": "Add a person",
+          "description": "The user is named after the person and follows renames of the person.",
           "data": {
-            "person_entity_id": "Person",
+            "person_entity_id": "Person"
+          }
+        },
+        "name": {
+          "title": "Add a user by name",
+          "description": "For someone who isn't a person in Home Assistant.",
+          "data": {
             "name": "Name"
-          },
-          "data_description": {
-            "name": "Optional when a person is selected."
           }
         },
         "reconfigure": {
@@ -196,7 +207,7 @@
         "enroll": "{user}: place the finger ({finger}) on the reader {num_scans} time(s), lifting it between scans."
       },
       "error": {
-        "name_required": "Select a person or enter a name.",
+        "name_required": "Enter a name.",
         "already_configured": "This user already exists.",
         "slot_in_use": "This slot is already assigned.",
         "finger_enrolled": "This finger is already enrolled (✓). Remove it first to enroll it again."
