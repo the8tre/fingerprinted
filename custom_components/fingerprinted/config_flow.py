@@ -419,44 +419,73 @@ class UserSubentryFlow(ConfigSubentryFlow):
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        """Add a user: an HA person or a plain name."""
+        """Add a user: link an HA person, or enter a plain name."""
+        return self.async_show_menu(step_id="user", menu_options=["person", "name"])
+
+    async def async_step_person(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """User linked to a person: named after the person, and follows it."""
+        linked = [
+            p
+            for sub in self._get_entry().subentries.values()
+            if (p := sub.data.get(CONF_PERSON))
+        ]
         errors: dict[str, str] = {}
         if user_input is not None:
-            person = user_input.get(CONF_PERSON)
-            name = str(user_input.get(CONF_USER_NAME) or "").strip()
-            if person and not name and (state := self.hass.states.get(person)):
-                name = state.name
-            if not name:
-                errors["base"] = "name_required"
+            person = user_input[CONF_PERSON]
+            state = self.hass.states.get(person)
+            name = state.name if state else person
+            if person in linked:
+                errors["base"] = "already_configured"
             else:
-                unique_id = person or f"name:{name.casefold()}"
-                if any(
-                    s.unique_id == unique_id
-                    for s in self._get_entry().subentries.values()
-                ):
-                    errors["base"] = "already_configured"
-                else:
-                    return self.async_create_entry(
-                        title=name,
-                        unique_id=unique_id,
-                        data={
-                            CONF_KIND: KIND_PERSON if person else KIND_NAME,
-                            CONF_PERSON: person,
-                            CONF_USER_NAME: name,
-                            CONF_FINGERS: {},
-                        },
-                    )
+                return self._create_user(name, person)
         return self.async_show_form(
-            step_id="user",
+            step_id="person",
             data_schema=probatio.Schema(
                 {
-                    probatio.Optional(CONF_PERSON): EntitySelector(
-                        EntitySelectorConfig(domain="person")
-                    ),
-                    probatio.Optional(CONF_USER_NAME): TextSelector(),
+                    probatio.Required(CONF_PERSON): EntitySelector(
+                        EntitySelectorConfig(domain="person", exclude_entities=linked)
+                    )
                 }
             ),
             errors=errors,
+        )
+
+    async def async_step_name(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """User with a plain name (no HA person)."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            name = str(user_input.get(CONF_USER_NAME) or "").strip()
+            taken = {f"name:{name.casefold()}"}
+            if not name:
+                errors["base"] = "name_required"
+            elif any(
+                s.unique_id in taken for s in self._get_entry().subentries.values()
+            ):
+                errors["base"] = "already_configured"
+            else:
+                return self._create_user(name, None)
+        return self.async_show_form(
+            step_id="name",
+            data_schema=probatio.Schema(
+                {probatio.Required(CONF_USER_NAME): TextSelector()}
+            ),
+            errors=errors,
+        )
+
+    def _create_user(self, name: str, person: str | None) -> SubentryFlowResult:
+        return self.async_create_entry(
+            title=name,
+            unique_id=person or f"name:{name.casefold()}",
+            data={
+                CONF_KIND: KIND_PERSON if person else KIND_NAME,
+                CONF_PERSON: person,
+                CONF_USER_NAME: name,
+                CONF_FINGERS: {},
+            },
         )
 
     # -- manage ------------------------------------------------------

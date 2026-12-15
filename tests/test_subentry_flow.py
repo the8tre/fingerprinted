@@ -19,6 +19,9 @@ async def test_add_person_user(hass: HomeAssistant, loaded) -> None:
         (loaded.entry_id, SUBENTRY_USER), context={"source": SOURCE_USER}
     )
     result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"next_step_id": "person"}
+    )
+    result = await hass.config_entries.subentries.async_configure(
         result["flow_id"], {"person_entity_id": "person.bob"}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -31,6 +34,9 @@ async def test_duplicate_user(hass: HomeAssistant, loaded) -> None:
     """Same name twice is rejected."""
     result = await hass.config_entries.subentries.async_init(
         (loaded.entry_id, SUBENTRY_USER), context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"next_step_id": "name"}
     )
     result = await hass.config_entries.subentries.async_configure(
         result["flow_id"], {"name": "alice"}
@@ -232,6 +238,9 @@ async def test_rename_only_for_plain_names(hass: HomeAssistant, loaded) -> None:
     result = await hass.config_entries.subentries.async_init(
         (loaded.entry_id, SUBENTRY_USER), context={"source": SOURCE_USER}
     )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"next_step_id": "person"}
+    )
     await hass.config_entries.subentries.async_configure(
         result["flow_id"], {"person_entity_id": "person.bob"}
     )
@@ -245,3 +254,46 @@ async def test_rename_only_for_plain_names(hass: HomeAssistant, loaded) -> None:
         await hass.config_entries.subentries.async_configure(
             result["flow_id"], {"next_step_id": "rename"}
         )
+
+
+async def test_add_user_menu(hass: HomeAssistant, loaded) -> None:
+    """Add user asks person-or-name first; each step has only its own field."""
+    hass.states.async_set("person.bob", "home", {"friendly_name": "Bob"})
+    result = await hass.config_entries.subentries.async_init(
+        (loaded.entry_id, SUBENTRY_USER), context={"source": SOURCE_USER}
+    )
+    assert result["type"] is FlowResultType.MENU
+    assert result["menu_options"] == ["person", "name"]
+    person = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"next_step_id": "person"}
+    )
+    assert [k.schema for k in person["data_schema"].schema] == ["person_entity_id"]
+    result = await hass.config_entries.subentries.async_configure(
+        person["flow_id"], {"person_entity_id": "person.bob"}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+    # Linked persons are no longer offered.
+    result = await hass.config_entries.subentries.async_init(
+        (loaded.entry_id, SUBENTRY_USER), context={"source": SOURCE_USER}
+    )
+    person = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"next_step_id": "person"}
+    )
+    field = next(iter(person["data_schema"].schema))
+    assert (
+        "person.bob" in person["data_schema"].schema[field].config["exclude_entities"]
+    )
+    hass.config_entries.subentries.async_abort(person["flow_id"])
+
+    result = await hass.config_entries.subentries.async_init(
+        (loaded.entry_id, SUBENTRY_USER), context={"source": SOURCE_USER}
+    )
+    name = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"next_step_id": "name"}
+    )
+    assert [k.schema for k in name["data_schema"].schema] == ["name"]
+    result = await hass.config_entries.subentries.async_configure(
+        name["flow_id"], {"name": "  "}
+    )
+    assert result["errors"] == {"base": "name_required"}
