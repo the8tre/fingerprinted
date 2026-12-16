@@ -564,15 +564,15 @@
   "triggers": {
     "matched": {
       "name": "Empreinte reconnue",
-      "description": "Se déclenche lorsque le doigt d'un utilisateur enregistré est reconnu.",
+      "description": "Se déclenche lorsqu'une empreinte d'un utilisateur enregistré est reconnue.",
       "fields": {
         "users": {
           "name": "Utilisateurs",
           "description": "Uniquement ces utilisateurs. Laissez vide pour n'importe quel utilisateur."
         },
         "fingers": {
-          "name": "Doigts",
-          "description": "Uniquement ces doigts. Laissez vide pour n'importe quel doigt."
+          "name": "Empreintes",
+          "description": "Uniquement ces empreintes. Laissez vide pour n'importe quelle empreinte."
         },
         "readers": {
           "name": "Lecteurs",
@@ -582,7 +582,7 @@
     },
     "unknown_finger": {
       "name": "Empreinte inconnue",
-      "description": "Se déclenche lorsqu'un doigt n'est pas reconnu, ou correspond à une empreinte attribuée à aucun utilisateur.",
+      "description": "Se déclenche lorsqu'une empreinte n'est pas reconnue, ou correspond à une empreinte attribuée à aucun utilisateur.",
       "fields": {
         "readers": {
           "name": "Lecteurs",
@@ -599,8 +599,8 @@
           "description": "Uniquement ces utilisateurs. Laissez vide pour n'importe quel utilisateur."
         },
         "fingers": {
-          "name": "Doigts",
-          "description": "Uniquement ces doigts. Laissez vide pour n'importe quel doigt."
+          "name": "Empreintes",
+          "description": "Uniquement ces empreintes. Laissez vide pour n'importe quelle empreinte."
         },
         "readers": {
           "name": "Lecteurs",
@@ -610,7 +610,7 @@
     },
     "enrollment_failed": {
       "name": "Échec de l'enregistrement",
-      "description": "Se déclenche lorsque l'enregistrement d'un doigt échoue.",
+      "description": "Se déclenche lorsque l'enregistrement d'une empreinte échoue.",
       "fields": {
         "users": {
           "name": "Utilisateurs",
@@ -626,15 +626,15 @@
   "conditions": {
     "scanned_by": {
       "name": "Empreinte lue par",
-      "description": "Vérifie si la lecture d'empreinte qui a lancé l'automatisation provient de l'un de ces utilisateurs et/ou doigts. Non remplie si l'automatisation n'a pas été lancée par un déclencheur Fingerprinted, ou si le doigt n'a pas d'utilisateur.",
+      "description": "Vérifie si la lecture d'empreinte qui a lancé l'automatisation provient de l'un de ces utilisateurs et/ou empreintes. Non remplie si l'automatisation n'a pas été lancée par un déclencheur Fingerprinted, ou si l'empreinte n'a pas d'utilisateur.",
       "fields": {
         "users": {
           "name": "Utilisateurs",
           "description": "L'un de ces utilisateurs. Laissez vide pour n'importe quel utilisateur."
         },
         "fingers": {
-          "name": "Doigts",
-          "description": "L'un de ces doigts. Laissez vide pour n'importe quel doigt."
+          "name": "Empreintes",
+          "description": "L'une de ces empreintes. Laissez vide pour n'importe quelle empreinte."
         }
       }
     }
