@@ -309,3 +309,23 @@ async def test_enroll_replace_reuses_slot(
         return_response=True,
     )
     assert response == {"finger_id": 3}
+
+
+async def test_list_users(
+    hass: HomeAssistant, esp: FakeFingerprintReader, loaded
+) -> None:
+    """list_users returns all users with their enrolled fingers."""
+    result = await hass.services.async_call(
+        DOMAIN,
+        "list_users",
+        {},
+        blocking=True,
+        return_response=True,
+    )
+    assert result["reader_name"] == "Fingerprint reader"
+    users = result["users"]
+    assert len(users) == 1
+    alice = users[0]
+    assert alice["user_name"] == "Alice"
+    assert alice["person_entity_id"] is None
+    assert alice["fingers"] == [{"finger": "right_index", "finger_id": 3}]

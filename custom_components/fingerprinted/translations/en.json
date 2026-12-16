@@ -384,6 +384,16 @@
     }
   },
   "services": {
+    "list_users": {
+      "name": "List users",
+      "description": "Return all users and their enrolled fingers.",
+      "fields": {
+        "reader": {
+          "name": "Reader",
+          "description": "Fingerprint reader device. Optional with a single reader."
+        }
+      }
+    },
     "enroll": {
       "name": "Enroll finger",
       "description": "Enroll a user's finger on a free slot and wait for completion.",
@@ -457,6 +467,38 @@
         "confirm": {
           "name": "Confirm",
           "description": "Must be on."
+        }
+      }
+    },
+    "delete_user": {
+      "name": "Delete user",
+      "description": "Remove a user and all their enrolled fingers.",
+      "fields": {
+        "reader": {
+          "name": "Reader",
+          "description": "Fingerprint reader device. Optional with a single reader."
+        },
+        "user": {
+          "name": "User",
+          "description": "User name, person entity ID or subentry ID."
+        }
+      }
+    },
+    "add_user": {
+      "name": "Add user",
+      "description": "Add a new user to the reader, linked to an HA person or by plain name.",
+      "fields": {
+        "reader": {
+          "name": "Reader",
+          "description": "Fingerprint reader device. Optional with a single reader."
+        },
+        "person_entity_id": {
+          "name": "Person",
+          "description": "HA person entity to link (e.g. person.alice)."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Plain name when not linking to an HA person."
         }
       }
     },

@@ -47,6 +47,9 @@ enroll:
 cancel_enroll:
   fields:
     reader: *reader
+list_users:
+  fields:
+    reader: *reader
 delete:
   fields:
     reader: *reader
@@ -82,6 +85,26 @@ delete_all:
       required: true
       selector:
         boolean:
+delete_user:
+  fields:
+    reader: *reader
+    user:
+      required: true
+      example: "person.alice"
+      selector:
+        text:
+add_user:
+  fields:
+    reader: *reader
+    person_entity_id:
+      example: "person.alice"
+      selector:
+        entity:
+          domain: person
+    name:
+      example: "Bob"
+      selector:
+        text:
 led_control:
   fields:
     reader: *reader

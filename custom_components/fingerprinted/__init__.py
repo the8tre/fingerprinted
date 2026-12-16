@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
@@ -22,10 +23,20 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 type FingerprintedConfigEntry = ConfigEntry[FingerprintReader]
 
+_CARD_URL = f"/{DOMAIN}/fingerprinted-card.js"
+
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register integration-wide actions."""
     async_setup_services(hass)
+    if hass.http is not None:
+        await hass.http.async_register_static_paths(
+            [StaticPathConfig(
+                _CARD_URL,
+                hass.config.path(f"custom_components/{DOMAIN}/www/fingerprinted-card.js"),
+                cache_headers=False,
+            )]
+        )
     return True
 
 

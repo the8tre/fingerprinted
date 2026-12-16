@@ -384,6 +384,16 @@
     }
   },
   "services": {
+    "list_users": {
+      "name": "Lister les utilisateurs",
+      "description": "Retourne tous les utilisateurs et leurs doigts enregistrés.",
+      "fields": {
+        "reader": {
+          "name": "Lecteur",
+          "description": "Lecteur d'empreintes. Facultatif s'il n'y a qu'un seul lecteur."
+        }
+      }
+    },
     "enroll": {
       "name": "Enregistrer un doigt",
       "description": "Enregistre un doigt d'un utilisateur dans un emplacement libre et attend la fin de l'opération.",
@@ -457,6 +467,38 @@
         "confirm": {
           "name": "Confirmer",
           "description": "Doit être activé."
+        }
+      }
+    },
+    "delete_user": {
+      "name": "Supprimer un utilisateur",
+      "description": "Supprime un utilisateur et tous ses doigts enregistrés.",
+      "fields": {
+        "reader": {
+          "name": "Lecteur",
+          "description": "Lecteur d'empreintes. Facultatif s'il n'y a qu'un seul lecteur."
+        },
+        "user": {
+          "name": "Utilisateur",
+          "description": "Nom, identifiant de personne ou identifiant de sous-entrée."
+        }
+      }
+    },
+    "add_user": {
+      "name": "Ajouter un utilisateur",
+      "description": "Ajoute un nouvel utilisateur au lecteur, lié à une personne HA ou par nom simple.",
+      "fields": {
+        "reader": {
+          "name": "Lecteur",
+          "description": "Lecteur d'empreintes. Facultatif s'il n'y a qu'un seul lecteur."
+        },
+        "person_entity_id": {
+          "name": "Personne",
+          "description": "Entité personne HA à lier (ex. person.alice)."
+        },
+        "name": {
+          "name": "Nom",
+          "description": "Nom simple si non lié à une personne HA."
         }
       }
     },

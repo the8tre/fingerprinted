@@ -384,6 +384,16 @@
     }
   },
   "services": {
+    "list_users": {
+      "name": "Benutzer auflisten",
+      "description": "Gibt alle Benutzer und ihre registrierten Finger zurück.",
+      "fields": {
+        "reader": {
+          "name": "Lesegerät",
+          "description": "Fingerabdruckleser. Optional bei einem einzelnen Lesegerät."
+        }
+      }
+    },
     "enroll": {
       "name": "Finger anlernen",
       "description": "Lernt einen Finger eines Benutzers auf einem freien Speicherplatz an und wartet auf den Abschluss.",
@@ -457,6 +467,38 @@
         "confirm": {
           "name": "Bestätigen",
           "description": "Muss aktiviert sein."
+        }
+      }
+    },
+    "delete_user": {
+      "name": "Benutzer löschen",
+      "description": "Entfernt einen Benutzer und alle seine registrierten Finger.",
+      "fields": {
+        "reader": {
+          "name": "Lesegerät",
+          "description": "Fingerabdruckleser. Optional bei einem einzelnen Lesegerät."
+        },
+        "user": {
+          "name": "Benutzer",
+          "description": "Name, Personen-Entitäts-ID oder Untereintrags-ID."
+        }
+      }
+    },
+    "add_user": {
+      "name": "Benutzer hinzufügen",
+      "description": "Fügt einen neuen Benutzer zum Lesegerät hinzu, verknüpft mit einer HA-Person oder nach Name.",
+      "fields": {
+        "reader": {
+          "name": "Lesegerät",
+          "description": "Fingerabdruckleser. Optional bei einem einzelnen Lesegerät."
+        },
+        "person_entity_id": {
+          "name": "Person",
+          "description": "Zu verknüpfende HA-Personen-Entität (z.B. person.alice)."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Einfacher Name, wenn keine HA-Person verknüpft wird."
         }
       }
     },
