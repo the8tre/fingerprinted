@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Print name, ESPHome device name and IP for each fake ESPHome container.
+set -euo pipefail
+
+containers=(
+  "fingerprinted-fake-reader:fake-finger (R503, RGB LED, capacity 200)"
+  "fingerprinted-fake-reader-r307:fake-finger-r307 (R307, no LED, capacity 162)"
+  "fingerprinted-fake-sht31:fake-sht31 (SHT3X-D, temperature + humidity)"
+)
+
+for entry in "${containers[@]}"; do
+  container="${entry%%:*}"
+  label="${entry#*:}"
+  ip=$(docker inspect "$container" --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' 2>/dev/null || true)
+  if [[ -z "$ip" ]]; then
+    printf "%-40s  not running\n" "$label"
+  else
+    printf "%-40s  %s:6053\n" "$label" "$ip"
+  fi
+done

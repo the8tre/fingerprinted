@@ -68,19 +68,53 @@ simulates the fingerprint sensor in software. It exposes the same API actions
 (`enroll`, `cancel_enroll`, `delete`, `delete_all`, `rgb`) and fires the same
 events with the same payloads as the captured device. Each scan takes about 3 s.
 
+Two additional fake nodes are available:
+
+| Profile | File | Simulates | Difference |
+|---|---|---|---|
+| `fake` | `fake-reader.yaml` | R503 capacitive | Full API, RGB LED, capacity 200 |
+| `fake-r307` | `fake-reader-r307.yaml` | R307/ZFM-20 optical | No LED (`rgb` action absent), capacity 162 |
+| `fake-sht` | `fake-sht31.yaml` | SHT3X-D temp+humidity | No fingerprint; temperature and humidity sensors only |
+
 ```bash
-docker compose --profile fake up          # HA (port 8124) + fake reader
+scripts/develop          # HA + all three fake nodes (fake, fake-r307, fake-sht)
+# or individually:
+docker compose --profile fake up
+docker compose --profile fake-r307 up
+docker compose --profile fake-sht up
 ```
 
-The first start compiles the node, which takes about a minute. The build is
+The first start compiles each node, which takes about a minute. Builds are
 cached in `esphome/.esphome/`.
 
-1. Go to **Settings → Devices & services → Add integration → ESPHome**, enter
-   host `fake-reader`, port `6053`. No encryption key is needed. A device
-   called **fake-finger** is created.
-2. Go to **Add integration → Fingerprinted** and pick **fake-finger
+### Adding a fake node to Home Assistant
+
+Auto-discovery does not work: Docker Desktop's virtualized network blocks
+mDNS between containers and the host. Add each node manually.
+
+Get the container IPs:
+
+```bash
+scripts/fake-ips
+# fake-finger (R503, RGB LED, capacity 200)      172.21.0.2:6053
+# fake-finger-r307 (R307, no LED, capacity 162)  172.21.0.3:6053
+# fake-sht31 (SHT3X-D, temperature + humidity)   172.21.0.4:6053
+```
+
+Then go to **Settings → Devices & services → Add integration → ESPHome**, enter
+the IP and port `6053`. No encryption key is needed.
+
+| Container | ESPHome name | Fingerprinted? |
+|---|---|---|
+| `fingerprinted-fake-reader` | `fake-finger` | Yes — pick it in **Add integration → Fingerprinted** |
+| `fingerprinted-fake-reader-r307` | `fake-finger-r307` | Yes — pick it in **Add integration → Fingerprinted** |
+| `fingerprinted-fake-sht31` | `fake-sht31` | No — temperature/humidity only |
+
+After adding **fake-finger**:
+
+1. Go to **Add integration → Fingerprinted** and pick **fake-finger
    (5/5 reader actions)**. The mapping defaults are already right.
-3. Add a user, then enroll a finger from **Manage fingers** or with the
+2. Add a user, then enroll a finger from **Manage fingers** or with the
    `fingerprinted.enroll` action.
 
 Drive the simulated sensor from the **fake-finger** device page:
@@ -94,6 +128,8 @@ Drive the simulated sensor from the **fake-finger** device page:
 | Start scanning (button) | Releases a held enrollment |
 | Stored slots, Fingerprint count, Aura LED (sensors) | What the reader holds, and the last LED command |
 
+The R307 fake (`fake-finger-r307`) exposes the same controls minus the **Aura LED** sensor.
+
 Slots 120 and 121 start filled with prints unknown to HA, like on the real
 reader. Touching them raises the "Unassigned fingerprint" repair issue.
 
@@ -101,9 +137,6 @@ reader. Touching them raises the "Unassigned fingerprint" repair issue.
 > The fake keeps fingerprints in memory only. Restarting it forgets the prints
 > enrolled since it started, while HA still has them mapped. After a restart,
 > re-enroll, or use **Assign an existing slot**.
-
-To edit the fake, change `esphome/fake-reader.yaml` and run
-`docker compose --profile fake restart fake-reader`. It recompiles on start.
 
 ## Debug the integration
 
