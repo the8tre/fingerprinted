@@ -93,6 +93,10 @@ async def _async_update_listener(
     if dict(entry.options) != reader.options_snapshot:
         hass.config_entries.async_schedule_reload(entry.entry_id)
         return
+    dev_reg = dr.async_get(hass)
+    device = dev_reg.async_get(reader.device_id)
+    if device is not None and device.name != entry.title and not device.name_by_user:
+        dev_reg.async_update_device(reader.device_id, name=entry.title)
     reader.async_subentries_changed()
 
 

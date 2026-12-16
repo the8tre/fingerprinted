@@ -1,137 +1,162 @@
-# <img src="title.png"> 
+# <img src="assets/title.png" alt="Fingerprinted">
 
 [![Validate](https://github.com/the8tre/fingerprinted/actions/workflows/validate.yml/badge.svg)](https://github.com/the8tre/fingerprinted/actions/workflows/validate.yml)
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![License](https://img.shields.io/github/license/the8tre/fingerprinted.svg)](LICENSE)
+[![GitHub Release](https://img.shields.io/github/release/the8tre/fingerprinted.svg)](https://github.com/the8tre/fingerprinted/releases)
 
-Home Assistant integration that turns an ESPHome-connected fingerprint reader
-(R307, R503, R503-RGB, ZFM-20, …, via the
-[`fingerprint_grow`](https://esphome.io/components/fingerprint_grow/) component)
-into a device with enriched events, per-user finger management and clean actions.
+**Fingerprint access control for Home Assistant.** Connect an ESPHome fingerprint reader, enroll your household members, and build automations that know *who* scanned — not just *that* someone did.
 
-## How it works
+---
 
-```
-ESP homeassistant.event ─► ESPHome integration ─► bus: esphome.<node>_finger_scan_matched {finger_id: "3"}
-                                                     │
-                           Fingerprinted listener ◄──┘  slot 3 → Alice / right_index
-                                                     │
-            event.<reader>_scan (matched, user_name=Alice, finger=right_index, …)
-            bus: fingerprinted_event {type: matched, user_name: Alice, …}
-```
+## What you can do
 
-The raw `esphome.*` events still fire, so existing automations keep working.
+- **Link to HA [persons](https://www.home-assistant.io/integrations/person/)** — no more struggling to remember which slot is which finger for which person. Users are named, linked to your existing persons, and follow renames automatically across all automations, entities and notifications.
+- **Know who opened the garage door** — every scan carries the user name, so your automation log and notifications are human-readable.
+- **Per-user scenarios** — unlock the front door for Alice, turn on her welcome scene, and log the entry, all from a single trigger.
+- **Panic finger** — assign one finger per user to a silent alert: unlock as usual but send a notification at the same time.
+- **Schedule-limited access** — give the cleaner access only on Tuesday mornings; the trigger fires but a time condition gates the unlock.
+- **Temporary rental access** — enroll a guest, set an automation that only unlocks between their check-in and check-out dates, remove their fingerprint on departure.
+
+---
 
 ## Requirements
 
-- Home Assistant 2026.10 or later.
-- The ESP added to the ESPHome integration.
-- ESP YAML that fires `homeassistant.event`s and exposes API actions for the reader.
-  Use [`esphome/fingerprinted.yaml`](esphome/fingerprinted.yaml) as a package to
-  get the default names, or keep your own names and map them during setup.
+- Home Assistant 2026.10 or later
+- An ESPHome fingerprint reader added to the **ESPHome integration** (R307, R503, R503-RGB, ZFM-20, … — anything using the [`fingerprint_grow`](https://esphome.io/components/fingerprint_grow/) component)
+- ESP YAML that fires `homeassistant.event`s and exposes API actions. Use [`esphome/fingerprinted.yaml`](esphome/fingerprinted.yaml) as a package to get the default names, or map your own names during setup.
+
+---
 
 ## Install
 
-- **HACS:** HACS → ⋮ → Custom repositories → add `https://github.com/the8tre/fingerprinted`
-  (type: Integration), install **Fingerprinted**, restart HA.
+### HACS (recommended)
 
-  [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=the8tre&repository=fingerprinted&category=integration)
-- **Manual:** copy `custom_components/fingerprinted` into `config/custom_components/`, restart HA.
+1. Add this repository to HACS:
+
+   [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=the8tre&repository=fingerprinted&category=integration)
+
+   or manually: **HACS → ⋮ → Custom repositories** → URL `https://github.com/the8tre/fingerprinted`, category **Integration**.
+
+2. Install **Fingerprinted** and restart Home Assistant.
+
+### Manual
+
+Copy `custom_components/fingerprinted` into your `config/custom_components/` directory and restart Home Assistant.
+
+---
 
 ## Setup
 
-**Settings → Devices & services → Add integration → Fingerprinted**
+[![Add integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=fingerprinted)
 
-1. **Pick the ESP and name the reader.** ESPHome devices are listed, best match
-   first. The reader name (default "Fingerprint reader") is used for its device
-   and entities, e.g. `event.fingerprint_reader_scan`.
-2. **Map actions.** Each reader action (enroll, cancel enroll, delete, delete all,
-   LED control) is matched to one of the ESP's API actions. Guesses are prefilled,
-   for example `rgb` → LED control. Set the reader capacity (R503: 200, R307: 1000).
-3. **Map events.** Names are prefilled as `esphome.<node>_finger_scan_matched` and
-   so on, and you can edit them freely. Tick **Capture events** and touch the
-   sensor to pick from the events the ESP actually sent.
+or **Settings → Devices & services → Add integration → Fingerprinted**.
 
-To change the mapping later, open the integration's **Configure** menu.
+| | |
+|---|---|
+| **1. Pick the ESPHome device and name the reader.** ESPHome devices are listed, best match first. | <img src="assets/setup_1.png" width="800"> |
+| **2. Map actions.** Each reader action (enroll, delete, LED control, …) is matched to one of the ESPHome device's API actions. Names are prefilled from common conventions. | <img src="assets/setup_2.png" width="800"> |
+| **3. Map events.** Tick **Capture events** and touch the sensor to pick the events the ESPHome device actually sends. | <img src="assets/setup_3.png" width="800"> |
+| **4. Name and assign** the reader device to an area (optional). | <img src="assets/setup_4.png" width="800"> |
 
-## Users and fingers
+To change the mapping later: open the integration and choose **Configure**.
 
-On the integration page, use **Add user** to add a person (`person.*`) or a
-plain name. Then open the user and choose **Manage fingers** to:
+---
 
-- **Enroll a finger:** the dialog waits while you scan the finger on the reader.
-- **Assign an existing slot:** link a fingerprint enrolled outside HA.
-- **Remove a finger:** also deletes the fingerprint from the reader.
-- **Rename** the user.
+## Users and fingerprints
 
-Deleting a user deletes all their fingerprints from the reader.
+On the integration page, use **Add user** to add a person (`person.*`) or a plain name. Then open the user and choose **Manage fingerprints** to:
 
-If an unknown slot matches, a repair issue tells you to assign it.
+- **Enroll a fingerprint** — the dialog waits while you place the finger on the reader.
+- **Assign an existing slot** — link a fingerprint enrolled outside HA.
+- **Remove a fingerprint** — also deletes it from the reader.
+- **Rename** the user (plain names only; person-linked users follow the person).
+
+Deleting a user removes all their fingerprints from the reader. If an unknown slot matches, a repair issue prompts you to assign it.
+
+![Integration page](assets/configuration.png)
+
+---
+
+## Lovelace card
+
+Fingerprinted ships a built-in dashboard card for managing users and fingerprints directly from your dashboard — no need to open the integration settings.
+
+![Lovelace card](assets/card.png)
+
+From the card you can add users, enroll or delete fingerprints, and see each user's enrolled fingerprints at a glance.
+
+Add it to your dashboard in YAML:
+
+```yaml
+type: custom:fingerprinted-card
+```
+
+> The card is registered automatically when the integration loads — no manual resource configuration needed.
+
+---
 
 ## Entities
 
 ### Reader device
 
-| Entity                             | Description                                                                                                          |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `event.<reader>_scan`              | `matched` / `unmatched`. Attributes: `user_name`, `person_entity_id`, `user_id`, `finger`, `finger_id`, `confidence` |
-| `event.<reader>_enrollment`        | `scan` / `done` / `failed`, with the same attributes plus `scan_num`                                                 |
-| `sensor.<reader>_last_user`        | Last matched user                                                                                                    |
-| `sensor.<reader>_last_finger`      | Last matched finger                                                                                                  |
-| `sensor.<reader>_enrolled_fingers` | Number of mapped fingerprints                                                                                        |
+| Entity | Description |
+| --- | --- |
+| `event.<reader>_scan` | `matched` / `unmatched`. Attributes: `user_name`, `person_entity_id`, `user_id`, `finger`, `finger_id`, `confidence` |
+| `event.<reader>_enrollment` | `scan` / `done` / `failed`, same attributes plus `scan_num` |
+| `sensor.<reader>_last_user` | Last matched user |
+| `sensor.<reader>_last_finger` | Last matched finger |
+| `sensor.<reader>_enrolled_fingerprints` | Number of mapped fingerprints |
 
 ### User devices
 
-Each user is a device, connected via the reader. Adding, renaming or removing
-a user updates its device right away.
+Each user is a device linked to the reader. Adding, renaming or removing a user updates its device immediately.
 
-| Entity                           | Description                                                                                                          |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `event.<user>_fingerprint`       | This user's events only: `matched`, `enrolled`, `enrollment_failed`. Attributes: `finger`, `finger_id`, `confidence` |
-| `sensor.<user>_enrolled_fingers` | Number of enrolled fingers. Attributes: finger → slot (e.g. `right_index: 3`)                                        |
-| `sensor.<user>_fingers`          | Readable list, e.g. `Left thumb, Right index`                                                                        |
-| `sensor.<user>_last_scan`        | When the user's finger last matched (kept across restarts)                                                           |
+| Entity | Description |
+| --- | --- |
+| `event.<user>_fingerprint` | This user's events only: `matched`, `enrolled`, `enrollment_failed`. Attributes: `finger`, `finger_id`, `confidence` |
+| `sensor.<user>_enrolled_fingerprints` | Number of enrolled fingerprints. Attributes: finger → slot (e.g. `right_index: 3`) |
+| `sensor.<user>_fingerprints` | Readable list, e.g. `Left thumb, Right index` |
+| `sensor.<user>_last_scan` | When the user's finger last matched (kept across restarts) |
 
-Each enrolled finger is a child device of its user ("Right index", …), added on
-enroll and removed with the finger:
+Each enrolled fingerprint is a child device of its user ("Right index", …), added on enroll and removed with the fingerprint:
 
-| Entity            | Description                                          |
-| ----------------- | ---------------------------------------------------- |
-| Slot (diagnostic) | Slot (`finger_id`) of the finger on the reader       |
-| Last match        | When this finger last matched, with its `confidence` |
+| Entity | Description |
+| --- | --- |
+| Slot (diagnostic) | Slot number (`finger_id`) on the reader |
+| Last match | When this fingerprint last matched, with its `confidence` |
+
+---
 
 ## Actions
 
-`reader` is the reader device. You can leave it out when only one reader is set up.
+`reader` is the reader device. It can be omitted when only one reader is configured.
 
-| Action                        | Fields                                                                                                                                                                                                 |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `fingerprinted.enroll`        | `user` (name, `person.*` or user id), `finger`, `num_scans`, `timeout`, `replace`. Returns `{finger_id}`. An enrolled finger is refused unless `replace: true`, which enrolls it again in its own slot |
-| `fingerprinted.cancel_enroll` | —                                                                                                                                                                                                      |
-| `fingerprinted.delete`        | `user` + `finger`, or `finger_id`                                                                                                                                                                      |
-| `fingerprinted.delete_all`    | `confirm: true`                                                                                                                                                                                        |
-| `fingerprinted.led_control`   | `state` (default `flashing`), `color`, `speed`, `count` (aura LED readers only)                                                                                                                        |
+| Action | Fields |
+| --- | --- |
+| `fingerprinted.enroll` | `user` (name, `person.*` or user id), `finger`, `num_scans`, `timeout`, `replace`. Returns `{finger_id}`. An already-enrolled fingerprint is refused unless `replace: true`. |
+| `fingerprinted.cancel_enroll` | — |
+| `fingerprinted.delete` | `user` + `finger`, or `finger_id` |
+| `fingerprinted.delete_all` | `confirm: true` |
+| `fingerprinted.led_control` | `state` (default `flashing`), `color`, `speed`, `count` (aura LED readers only) |
+
+---
 
 ## Automation triggers
 
-Automations don't need to know about the reader or its entities. Use the
-Fingerprinted triggers (automation editor → Add trigger → Fingerprinted):
+Use the Fingerprinted triggers (**automation editor → Add trigger → Fingerprinted**) instead of raw ESPHome events — they filter by user, finger and reader, and carry enriched data directly on `trigger.*`.
 
-| Trigger                           | Fires when                                                           | Options (all optional)        |
-| --------------------------------- | -------------------------------------------------------------------- | ----------------------------- |
-| `fingerprinted.matched`           | An enrolled user's finger is recognized                              | `users`, `fingers`, `readers` |
-| `fingerprinted.unknown_finger`    | A finger isn't recognized, or matches a print not assigned to a user | `readers`                     |
-| `fingerprinted.enrolled`          | A finger has been enrolled                                           | `users`, `fingers`, `readers` |
-| `fingerprinted.enrollment_failed` | Enrolling a finger fails                                             | `users`, `readers`            |
+| Trigger | Fires when | Options (all optional) |
+| --- | --- | --- |
+| `fingerprinted.matched` | An enrolled user's fingerprint is recognized | `users`, `fingers`, `readers` |
+| `fingerprinted.unknown_finger` | A fingerprint isn't recognized, or matches an unassigned slot | `readers` |
+| `fingerprinted.enrolled` | A fingerprint has been enrolled | `users`, `fingers`, `readers` |
+| `fingerprinted.enrollment_failed` | Enrolling a fingerprint fails | `users`, `readers` |
 
-`users` takes user devices in the editor. In YAML it also accepts a person
-(`person.alice`) or a user name. `readers` takes reader devices.
-
-The trigger data has `trigger.user_name`, `trigger.person_entity_id`,
-`trigger.user_id`, `trigger.finger`, `trigger.finger_id`, `trigger.confidence`
-and `trigger.reader_device_id`, so actions don't have to read entity attributes.
+`users` accepts user devices in the editor, or `person.alice` / a user name in YAML. The trigger data exposes `trigger.user_name`, `trigger.person_entity_id`, `trigger.user_id`, `trigger.finger`, `trigger.finger_id`, `trigger.confidence` and `trigger.reader_device_id`.
 
 ```yaml
-# Unlock when Alice's finger matches, on any reader
+# Unlock when Alice's fingerprint matches, on any reader
 triggers:
   - trigger: fingerprinted.matched
     options:
@@ -144,33 +169,23 @@ actions:
 mode: single
 ```
 
-```yaml
-# Notify on unknown fingers
-triggers:
-  - trigger: fingerprinted.unknown_finger
-actions:
-  - action: notify.notify
-    data:
-      message: >
-        Unknown finger on the reader
-        {{ '(slot ' ~ trigger.finger_id ~ ')' if trigger.finger_id is not none }}
-mode: queued
-```
+### Blueprint
+
+A ready-made blueprint for the most common case — **run an action when a fingerprint is scanned** — is included in the repository and can be imported directly:
+
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fthe8tre%2Ffingerprinted%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ffingerprinted%2Ffingerprint_action.yaml)
 
 ## Automation condition
 
-`fingerprinted.scanned_by` (automation editor → Add condition → Fingerprinted)
-checks the scan that started the automation against `users` and/or
-`fingers`, both optional and taking the same values as the triggers. With
-both set, the scan must match both. It's false for scans without a user, and
-when the automation wasn't started by a Fingerprinted trigger (or an event
-trigger on `fingerprinted_event`).
+`fingerprinted.scanned_by` (**automation editor → Add condition → Fingerprinted**) checks the scan that triggered the automation against `users` and/or `fingers`. Both are optional; when both are set the scan must match both. Use it to branch per user inside a single automation:
 
-It lets one trigger branch per user or finger, without templates:
+![Condition editor](assets/automation.png)
 
 ```yaml
-# Bob any time (left little finger also raises an alert),
-# Alice on Tuesday mornings only, everyone else gets a red LED
+# Bob's left little finger: silent panic (unlock + alert)
+# Bob normally: unlock
+# Alice on Tuesday mornings: unlock
+# Anyone else: red LED
 triggers:
   - trigger: fingerprinted.matched
 actions:
@@ -183,7 +198,7 @@ actions:
         sequence:
           - action: notify.notify
             data:
-              message: Bob used the panic finger
+              message: "Bob used the panic finger"
           - action: lock.unlock
             target:
               entity_id: lock.front_door
@@ -216,14 +231,7 @@ actions:
 mode: queued
 ```
 
-## Development
-
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements_test.txt
-pytest
-ruff check . && ruff format --check .
-```
+---
 
 ## License
 
