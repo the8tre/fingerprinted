@@ -518,12 +518,13 @@ class UserSubentryFlow(ConfigSubentryFlow):
     ) -> SubentryFlowResult:
         """Pick what to manage."""
         sub = self._get_reconfigure_subentry()
-        if (reader := self._reader()) is not None:
-            if (device_id := reader.user_device_id(sub.subentry_id)) is not None:
-                dev_reg = dr.async_get(self.hass)
-                device = dev_reg.async_get(device_id)
-                if device is not None and device.disabled_by is not None:
-                    return self.async_abort(reason="device_disabled")
+        if (reader := self._reader()) is not None and (
+            device_id := reader.user_device_id(sub.subentry_id)
+        ) is not None:
+            dev_reg = dr.async_get(self.hass)
+            device = dev_reg.async_get(device_id)
+            if device is not None and device.disabled_by is not None:
+                return self.async_abort(reason="device_disabled")
         return self.async_show_menu(
             step_id="reconfigure",
             menu_options=[

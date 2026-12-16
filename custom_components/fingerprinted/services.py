@@ -15,10 +15,10 @@ from homeassistant.helpers import config_validation as cv, device_registry as dr
 import probatio
 
 from .const import (
-    CONF_PERSON,
-    CONF_USER_NAME,
     CONF_FINGERS,
     CONF_KIND,
+    CONF_PERSON,
+    CONF_USER_NAME,
     DOMAIN,
     ENROLL_TIMEOUT,
     FINGERS,
@@ -160,9 +160,17 @@ def async_setup_services(hass: HomeAssistant) -> None:
                     ],
                 }
             )
-        device = dr.async_get(hass).async_get(reader.device_id) if reader.device_id else None
-        reader_name = device.name_by_user or device.name if device else reader.entry.title
-        return {"entry_id": reader.entry.entry_id, "reader_name": reader_name, "users": result}
+        device = (
+            dr.async_get(hass).async_get(reader.device_id) if reader.device_id else None
+        )
+        reader_name = (
+            device.name_by_user or device.name if device else reader.entry.title
+        )
+        return {
+            "entry_id": reader.entry.entry_id,
+            "reader_name": reader_name,
+            "users": result,
+        }
 
     async def enroll(call: ServiceCall) -> ServiceResponse:
         reader = _get_reader(hass, call)
@@ -235,9 +243,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
                 raise _error("name_required")
             unique_id = f"name:{name.casefold()}"
             already_named = [
-                s.subentry_id
-                for s in reader.users()
-                if s.unique_id == unique_id
+                s.subentry_id for s in reader.users() if s.unique_id == unique_id
             ]
             if already_named:
                 raise _error("already_configured")

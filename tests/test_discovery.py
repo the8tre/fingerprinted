@@ -80,10 +80,15 @@ async def test_configured_reader_not_listed(hass: HomeAssistant, esp) -> None:
     assert _listed(result) == [other.device_id, esp.device_id]
     # The configured one carries a ✓ marker.
     selector = result["data_schema"].schema["device"]
-    configured_opt = next(o for o in selector.config["options"] if o["value"] == esp.device_id)
+    configured_opt = next(
+        o for o in selector.config["options"] if o["value"] == esp.device_id
+    )
     assert " ✓" in configured_opt["label"]
     # Default is set to the first available (unconfigured) device.
-    assert result["data_schema"].schema["device"].config["options"][0]["value"] == other.device_id
+    assert (
+        result["data_schema"].schema["device"].config["options"][0]["value"]
+        == other.device_id
+    )
 
 
 async def test_all_configured_aborts(hass: HomeAssistant, esp) -> None:

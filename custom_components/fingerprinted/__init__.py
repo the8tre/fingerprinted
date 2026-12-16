@@ -32,11 +32,15 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async_setup_services(hass)
     if hass.http is not None:
         await hass.http.async_register_static_paths(
-            [StaticPathConfig(
-                _CARD_URL,
-                hass.config.path(f"custom_components/{DOMAIN}/www/fingerprinted-card.js"),
-                cache_headers=False,
-            )]
+            [
+                StaticPathConfig(
+                    _CARD_URL,
+                    hass.config.path(
+                        f"custom_components/{DOMAIN}/www/fingerprinted-card.js"
+                    ),
+                    cache_headers=False,
+                )
+            ]
         )
     if DATA_EXTRA_MODULE_URL in hass.data:
         hass.data[DATA_EXTRA_MODULE_URL].add(_CARD_URL)
