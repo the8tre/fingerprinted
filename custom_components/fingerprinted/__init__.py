@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
@@ -37,6 +38,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                 cache_headers=False,
             )]
         )
+    if DATA_EXTRA_MODULE_URL in hass.data:
+        hass.data[DATA_EXTRA_MODULE_URL].add(_CARD_URL)
     return True
 
 
