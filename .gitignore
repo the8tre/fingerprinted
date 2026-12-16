@@ -12,3 +12,6 @@ config/*
 
 # ESPHome build output
 esphome/.esphome/
+
+# JS build
+node_modules/

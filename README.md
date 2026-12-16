@@ -1,4 +1,4 @@
-# Fingerprinted
+# <img src="title.png"> 
 
 [![Validate](https://github.com/the8tre/fingerprinted/actions/workflows/validate.yml/badge.svg)](https://github.com/the8tre/fingerprinted/actions/workflows/validate.yml)
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
@@ -71,57 +71,57 @@ If an unknown slot matches, a repair issue tells you to assign it.
 
 ### Reader device
 
-| Entity | Description |
-|---|---|
-| `event.<reader>_scan` | `matched` / `unmatched`. Attributes: `user_name`, `person_entity_id`, `user_id`, `finger`, `finger_id`, `confidence` |
-| `event.<reader>_enrollment` | `scan` / `done` / `failed`, with the same attributes plus `scan_num` |
-| `sensor.<reader>_last_user` | Last matched user |
-| `sensor.<reader>_last_finger` | Last matched finger |
-| `sensor.<reader>_enrolled_fingers` | Number of mapped fingerprints |
+| Entity                             | Description                                                                                                          |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `event.<reader>_scan`              | `matched` / `unmatched`. Attributes: `user_name`, `person_entity_id`, `user_id`, `finger`, `finger_id`, `confidence` |
+| `event.<reader>_enrollment`        | `scan` / `done` / `failed`, with the same attributes plus `scan_num`                                                 |
+| `sensor.<reader>_last_user`        | Last matched user                                                                                                    |
+| `sensor.<reader>_last_finger`      | Last matched finger                                                                                                  |
+| `sensor.<reader>_enrolled_fingers` | Number of mapped fingerprints                                                                                        |
 
 ### User devices
 
 Each user is a device, connected via the reader. Adding, renaming or removing
 a user updates its device right away.
 
-| Entity | Description |
-|---|---|
-| `event.<user>_fingerprint` | This user's events only: `matched`, `enrolled`, `enrollment_failed`. Attributes: `finger`, `finger_id`, `confidence` |
-| `sensor.<user>_enrolled_fingers` | Number of enrolled fingers. Attributes: finger → slot (e.g. `right_index: 3`) |
-| `sensor.<user>_fingers` | Readable list, e.g. `Left thumb, Right index` |
-| `sensor.<user>_last_scan` | When the user's finger last matched (kept across restarts) |
+| Entity                           | Description                                                                                                          |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `event.<user>_fingerprint`       | This user's events only: `matched`, `enrolled`, `enrollment_failed`. Attributes: `finger`, `finger_id`, `confidence` |
+| `sensor.<user>_enrolled_fingers` | Number of enrolled fingers. Attributes: finger → slot (e.g. `right_index: 3`)                                        |
+| `sensor.<user>_fingers`          | Readable list, e.g. `Left thumb, Right index`                                                                        |
+| `sensor.<user>_last_scan`        | When the user's finger last matched (kept across restarts)                                                           |
 
 Each enrolled finger is a child device of its user ("Right index", …), added on
 enroll and removed with the finger:
 
-| Entity | Description |
-|---|---|
-| Slot (diagnostic) | Slot (`finger_id`) of the finger on the reader |
-| Last match | When this finger last matched, with its `confidence` |
+| Entity            | Description                                          |
+| ----------------- | ---------------------------------------------------- |
+| Slot (diagnostic) | Slot (`finger_id`) of the finger on the reader       |
+| Last match        | When this finger last matched, with its `confidence` |
 
 ## Actions
 
 `reader` is the reader device. You can leave it out when only one reader is set up.
 
-| Action | Fields |
-|---|---|
-| `fingerprinted.enroll` | `user` (name, `person.*` or user id), `finger`, `num_scans`, `timeout`, `replace`. Returns `{finger_id}`. An enrolled finger is refused unless `replace: true`, which enrolls it again in its own slot |
-| `fingerprinted.cancel_enroll` | — |
-| `fingerprinted.delete` | `user` + `finger`, or `finger_id` |
-| `fingerprinted.delete_all` | `confirm: true` |
-| `fingerprinted.led_control` | `state` (default `flashing`), `color`, `speed`, `count` (aura LED readers only) |
+| Action                        | Fields                                                                                                                                                                                                 |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `fingerprinted.enroll`        | `user` (name, `person.*` or user id), `finger`, `num_scans`, `timeout`, `replace`. Returns `{finger_id}`. An enrolled finger is refused unless `replace: true`, which enrolls it again in its own slot |
+| `fingerprinted.cancel_enroll` | —                                                                                                                                                                                                      |
+| `fingerprinted.delete`        | `user` + `finger`, or `finger_id`                                                                                                                                                                      |
+| `fingerprinted.delete_all`    | `confirm: true`                                                                                                                                                                                        |
+| `fingerprinted.led_control`   | `state` (default `flashing`), `color`, `speed`, `count` (aura LED readers only)                                                                                                                        |
 
 ## Automation triggers
 
 Automations don't need to know about the reader or its entities. Use the
 Fingerprinted triggers (automation editor → Add trigger → Fingerprinted):
 
-| Trigger | Fires when | Options (all optional) |
-|---|---|---|
-| `fingerprinted.matched` | An enrolled user's finger is recognized | `users`, `fingers`, `readers` |
-| `fingerprinted.unknown_finger` | A finger isn't recognized, or matches a print not assigned to a user | `readers` |
-| `fingerprinted.enrolled` | A finger has been enrolled | `users`, `fingers`, `readers` |
-| `fingerprinted.enrollment_failed` | Enrolling a finger fails | `users`, `readers` |
+| Trigger                           | Fires when                                                           | Options (all optional)        |
+| --------------------------------- | -------------------------------------------------------------------- | ----------------------------- |
+| `fingerprinted.matched`           | An enrolled user's finger is recognized                              | `users`, `fingers`, `readers` |
+| `fingerprinted.unknown_finger`    | A finger isn't recognized, or matches a print not assigned to a user | `readers`                     |
+| `fingerprinted.enrolled`          | A finger has been enrolled                                           | `users`, `fingers`, `readers` |
+| `fingerprinted.enrollment_failed` | Enrolling a finger fails                                             | `users`, `readers`            |
 
 `users` takes user devices in the editor. In YAML it also accepts a person
 (`person.alice`) or a user name. `readers` takes reader devices.
