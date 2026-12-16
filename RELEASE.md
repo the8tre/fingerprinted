@@ -38,6 +38,11 @@ release notes.
    .venv/bin/ruff check . && .venv/bin/ruff format --check .
    .venv/bin/pytest -q -W error::DeprecationWarning
    ```
+   If the Lovelace card source changed, rebuild and commit the output:
+   ```bash
+   cd lovelace && npm run build && cd ..
+   git add lovelace/src custom_components/fingerprinted/www/fingerprinted-card.js
+   ```
 
 3. **Try it in the dev instance** (see [DEVELOPMENT.md](DEVELOPMENT.md)):
    setup flow, enrolling a finger, a scan firing the triggers.

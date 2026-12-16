@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "ESP auswählen",
+        "title": "ESPHome-Gerät auswählen",
         "description": "Wähle das ESPHome-Gerät aus, an das der Fingerabdruckleser angeschlossen ist, und gib dem Leser einen Namen.",
         "data": {
           "device": "ESPHome-Gerät",
@@ -31,8 +31,8 @@
         "title": "Leser-Ereignisse zuordnen",
         "description": "Gib die Ereignisnamen ein, die dein ESP-YAML mit `homeassistant.event` auslöst. Die Standardwerte folgen dem Schema `esphome.{prefix}_` + Ereignisname. Lass ein Feld leer, wenn der ESP dieses Ereignis nicht sendet.",
         "data": {
-          "matched": "Finger erkannt",
-          "unmatched": "Finger nicht erkannt",
+          "matched": "Fingerabdruck erkannt",
+          "unmatched": "Fingerabdruck nicht erkannt",
           "enrollment_scan": "Anlern-Scan",
           "enrollment_done": "Anlernen abgeschlossen",
           "enrollment_failed": "Anlernen fehlgeschlagen",
@@ -46,8 +46,8 @@
         "title": "Erfasste Ereignisse zuordnen",
         "description": "Vom Leser empfangen:\n{captured}\n\nWarnungen: {warnings}",
         "data": {
-          "matched": "Finger erkannt",
-          "unmatched": "Finger nicht erkannt",
+          "matched": "Fingerabdruck erkannt",
+          "unmatched": "Fingerabdruck nicht erkannt",
           "enrollment_scan": "Anlern-Scan",
           "enrollment_done": "Anlernen abgeschlossen",
           "enrollment_failed": "Anlernen fehlgeschlagen"
@@ -55,6 +55,7 @@
       }
     },
     "error": {
+      "already_configured": "Dieses ESPHome-Gerät wird bereits von einem anderen Leser verwendet.",
       "missing_params": "Diesem Dienst fehlen erforderliche Parameter ({missing}).",
       "invalid_event": "ESPHome-Ereignisnamen beginnen mit `esphome.`.",
       "nothing_captured": "Von diesem Gerät wurde kein Ereignis empfangen. Prüfe das ESP-YAML oder gib die Namen manuell ein."
@@ -97,8 +98,8 @@
         "title": "Leser-Ereignisse zuordnen",
         "description": "Gib die Ereignisnamen ein, die dein ESP-YAML mit `homeassistant.event` auslöst. Die Standardwerte folgen dem Schema `esphome.{prefix}_` + Ereignisname. Lass ein Feld leer, wenn der ESP dieses Ereignis nicht sendet.",
         "data": {
-          "matched": "Finger erkannt",
-          "unmatched": "Finger nicht erkannt",
+          "matched": "Fingerabdruck erkannt",
+          "unmatched": "Fingerabdruck nicht erkannt",
           "enrollment_scan": "Anlern-Scan",
           "enrollment_done": "Anlernen abgeschlossen",
           "enrollment_failed": "Anlernen fehlgeschlagen",
@@ -112,8 +113,8 @@
         "title": "Erfasste Ereignisse zuordnen",
         "description": "Vom Leser empfangen:\n{captured}\n\nWarnungen: {warnings}",
         "data": {
-          "matched": "Finger erkannt",
-          "unmatched": "Finger nicht erkannt",
+          "matched": "Fingerabdruck erkannt",
+          "unmatched": "Fingerabdruck nicht erkannt",
           "enrollment_scan": "Anlern-Scan",
           "enrollment_done": "Anlernen abgeschlossen",
           "enrollment_failed": "Anlernen fehlgeschlagen"
@@ -134,7 +135,7 @@
       "entry_type": "Benutzer",
       "initiate_flow": {
         "user": "Benutzer hinzufügen",
-        "reconfigure": "Finger verwalten"
+        "reconfigure": "Fingerabdrücke verwalten"
       },
       "step": {
         "user": {
@@ -161,17 +162,17 @@
         },
         "reconfigure": {
           "title": "{user} verwalten",
-          "description": "Angelernte Finger: {fingers}",
+          "description": "Angelernte Fingerabdrücke: {fingers}",
           "menu_options": {
-            "enroll_finger": "Finger anlernen",
+            "enroll_finger": "Fingerabdruck anlernen",
             "assign_slot": "Vorhandenen Speicherplatz zuordnen",
-            "remove_finger": "Finger entfernen",
+            "remove_finger": "Fingerabdruck entfernen",
             "rename": "Umbenennen"
           }
         },
         "enroll_finger": {
-          "title": "Finger für {user} anlernen",
-          "description": "Mit ✓ markierte Finger sind bereits angelernt (mit ihrem Speicherplatz). Wählst du einen davon, wird er erneut angelernt und sein Fingerabdruck ersetzt.",
+          "title": "Fingerabdruck für {user} anlernen",
+          "description": "Mit ✓ markierte Fingerabdrücke sind bereits angelernt (mit ihrem Speicherplatz). Wählst du einen davon, wird er erneut angelernt und sein Fingerabdruck ersetzt.",
           "data": {
             "finger": "Finger",
             "num_scans": "Anzahl der Scans"
@@ -179,15 +180,15 @@
         },
         "assign_slot": {
           "title": "Vorhandenen Speicherplatz {user} zuordnen",
-          "description": "Ordne einen außerhalb von Home Assistant angelernten Speicherplatz einem Finger von {user} zu. Mit ✓ markierte Finger sind bereits angelernt.",
+          "description": "Ordne einen außerhalb von Home Assistant angelernten Speicherplatz einem Finger von {user} zu. Mit ✓ markierte Fingerabdrücke sind bereits angelernt.",
           "data": {
             "slot": "Speicherplatz (finger_id)",
             "finger": "Finger"
           }
         },
         "remove_finger": {
-          "title": "Finger von {user} entfernen",
-          "description": "Angelernte Finger: {fingers}. Der Fingerabdruck wird auch vom Leser gelöscht.",
+          "title": "Fingerabdruck von {user} entfernen",
+          "description": "Angelernte Fingerabdrücke: {fingers}. Der Fingerabdruck wird auch vom Leser gelöscht.",
           "data": {
             "finger": "Finger"
           }
@@ -210,17 +211,18 @@
         "name_required": "Gib einen Namen ein.",
         "already_configured": "Dieser Benutzer existiert bereits.",
         "slot_in_use": "Dieser Speicherplatz ist bereits zugeordnet.",
-        "finger_enrolled": "Dieser Finger ist bereits angelernt (✓). Entferne ihn zuerst, um ihn erneut anzulernen."
+        "finger_enrolled": "Dieser Fingerabdruck ist bereits angelernt (✓). Entferne ihn zuerst, um ihn erneut anzulernen."
       },
       "abort": {
         "not_loaded": "Der Leser ist nicht geladen.",
         "enrolled": "{user}: {finger} in Speicherplatz {slot} angelernt.",
         "enroll_failed": "Anlernen für {user} fehlgeschlagen: {error}",
         "assigned": "Speicherplatz {slot} wurde {user} ({finger}) zugeordnet.",
-        "removed": "Finger entfernt.",
-        "no_fingers": "{user} hat keinen angelernten Finger.",
-        "all_fingers_enrolled": "Alle Finger von {user} sind angelernt. Entferne einen, um ihn erneut anzulernen.",
-        "rename_person": "{user} ist mit einer Person verknüpft und verwendet deren Namen. Benenne stattdessen die Person um."
+        "removed": "Fingerabdruck entfernt.",
+        "no_fingers": "{user} hat keinen angelernten Fingerabdruck.",
+        "all_fingers_enrolled": "Alle Fingerabdrücke von {user} sind angelernt. Entferne einen, um ihn erneut anzulernen.",
+        "rename_person": "{user} ist mit einer Person verknüpft und verwendet deren Namen. Benenne stattdessen die Person um.",
+        "device_disabled": "Diese Person wurde aus dem System gelöscht. Entferne die Verknüpfung über das ⋮-Menü auf der Geräteseite."
       }
     }
   },
@@ -264,8 +266,8 @@
     },
     "sensor": {
       "enrolled": {
-        "name": "Angelernte Finger",
-        "unit_of_measurement": "Finger"
+        "name": "Angelernte Fingerabdrücke",
+        "unit_of_measurement": "Fingerabdrücke"
       },
       "last_user": {
         "name": "Letzter Benutzer"
@@ -286,11 +288,11 @@
         }
       },
       "user_enrolled": {
-        "name": "Angelernte Finger",
-        "unit_of_measurement": "Finger"
+        "name": "Angelernte Fingerabdrücke",
+        "unit_of_measurement": "Fingerabdrücke"
       },
       "user_fingers": {
-        "name": "Finger"
+        "name": "Fingerabdrücke"
       },
       "user_last_scan": {
         "name": "Letzter Scan"
@@ -343,7 +345,7 @@
   "issues": {
     "unknown_slot": {
       "title": "Nicht zugeordneter Fingerabdruck auf {reader}",
-      "description": "Speicherplatz {slot} wurde erkannt, ist aber keinem Benutzer zugeordnet. Öffne die Integration, wähle einen Benutzer → Finger verwalten → Vorhandenen Speicherplatz zuordnen."
+      "description": "Speicherplatz {slot} wurde erkannt, ist aber keinem Benutzer zugeordnet. Öffne die Integration, wähle einen Benutzer → Fingerabdrücke verwalten → Vorhandenen Speicherplatz zuordnen."
     }
   },
   "exceptions": {
@@ -375,16 +377,26 @@
       "message": "Gib eine finger_id an oder einen Benutzer und einen Finger."
     },
     "finger_not_enrolled": {
-      "message": "Dieser Finger ist nicht angelernt."
+      "message": "Dieser Fingerabdruck ist nicht angelernt."
     },
     "finger_already_enrolled": {
       "message": "{finger} von {user} ist bereits angelernt. Entferne ihn zuerst, um ihn erneut anzulernen."
     }
   },
   "services": {
+    "list_users": {
+      "name": "Benutzer auflisten",
+      "description": "Gibt alle Benutzer und ihre registrierten Fingerabdrücke zurück.",
+      "fields": {
+        "reader": {
+          "name": "Lesegerät",
+          "description": "Fingerabdruckleser. Optional bei einem einzelnen Lesegerät."
+        }
+      }
+    },
     "enroll": {
-      "name": "Finger anlernen",
-      "description": "Lernt einen Finger eines Benutzers auf einem freien Speicherplatz an und wartet auf den Abschluss.",
+      "name": "Fingerabdruck anlernen",
+      "description": "Lernt einen Fingerabdruck eines Benutzers auf einem freien Speicherplatz an und wartet auf den Abschluss.",
       "fields": {
         "reader": {
           "name": "Leser",
@@ -423,8 +435,8 @@
       }
     },
     "delete": {
-      "name": "Finger löschen",
-      "description": "Löscht einen Finger vom Leser samt seiner Zuordnung.",
+      "name": "Fingerabdruck löschen",
+      "description": "Löscht einen Fingerabdruck vom Leser samt seiner Zuordnung.",
       "fields": {
         "reader": {
           "name": "Leser",
@@ -436,7 +448,7 @@
         },
         "finger": {
           "name": "Finger",
-          "description": "Finger des Benutzers."
+          "description": "Fingerabdruck des Benutzers."
         },
         "finger_id": {
           "name": "Speicherplatz",
@@ -445,7 +457,7 @@
       }
     },
     "delete_all": {
-      "name": "Alle Finger löschen",
+      "name": "Alle Fingerabdrücke löschen",
       "description": "Löscht alle Fingerabdrücke vom Leser und alle Zuordnungen.",
       "fields": {
         "reader": {
@@ -455,6 +467,38 @@
         "confirm": {
           "name": "Bestätigen",
           "description": "Muss aktiviert sein."
+        }
+      }
+    },
+    "delete_user": {
+      "name": "Benutzer löschen",
+      "description": "Entfernt einen Benutzer und alle seine registrierten Fingerabdrücke.",
+      "fields": {
+        "reader": {
+          "name": "Lesegerät",
+          "description": "Fingerabdruckleser. Optional bei einem einzelnen Lesegerät."
+        },
+        "user": {
+          "name": "Benutzer",
+          "description": "Name, Personen-Entitäts-ID oder Untereintrags-ID."
+        }
+      }
+    },
+    "add_user": {
+      "name": "Benutzer hinzufügen",
+      "description": "Fügt einen neuen Benutzer zum Lesegerät hinzu, verknüpft mit einer HA-Person oder nach Name.",
+      "fields": {
+        "reader": {
+          "name": "Lesegerät",
+          "description": "Fingerabdruckleser. Optional bei einem einzelnen Lesegerät."
+        },
+        "person_entity_id": {
+          "name": "Person",
+          "description": "Zu verknüpfende HA-Personen-Entität (z.B. person.alice)."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Einfacher Name, wenn keine HA-Person verknüpft wird."
         }
       }
     },
@@ -520,15 +564,15 @@
   "triggers": {
     "matched": {
       "name": "Fingerabdruck erkannt",
-      "description": "Löst aus, wenn der Finger eines angelernten Benutzers erkannt wird.",
+      "description": "Löst aus, wenn der Fingerabdruck eines angelernten Benutzers erkannt wird.",
       "fields": {
         "users": {
           "name": "Benutzer",
           "description": "Nur diese Benutzer. Leer lassen für alle Benutzer."
         },
         "fingers": {
-          "name": "Finger",
-          "description": "Nur diese Finger. Leer lassen für alle Finger."
+          "name": "Fingerabdrücke",
+          "description": "Nur diese Fingerabdrücke. Leer lassen für alle Fingerabdrücke."
         },
         "readers": {
           "name": "Leser",
@@ -537,8 +581,8 @@
       }
     },
     "unknown_finger": {
-      "name": "Unbekannter Finger",
-      "description": "Löst aus, wenn ein Finger nicht erkannt wird oder zu einem Fingerabdruck passt, der keinem Benutzer zugeordnet ist.",
+      "name": "Unbekannter Fingerabdruck",
+      "description": "Löst aus, wenn ein Fingerabdruck nicht erkannt wird oder zu einem Fingerabdruck passt, der keinem Benutzer zugeordnet ist.",
       "fields": {
         "readers": {
           "name": "Leser",
@@ -547,16 +591,16 @@
       }
     },
     "enrolled": {
-      "name": "Finger angelernt",
-      "description": "Löst aus, wenn ein Finger angelernt wurde.",
+      "name": "Fingerabdruck angelernt",
+      "description": "Löst aus, wenn ein Fingerabdruck angelernt wurde.",
       "fields": {
         "users": {
           "name": "Benutzer",
           "description": "Nur diese Benutzer. Leer lassen für alle Benutzer."
         },
         "fingers": {
-          "name": "Finger",
-          "description": "Nur diese Finger. Leer lassen für alle Finger."
+          "name": "Fingerabdrücke",
+          "description": "Nur diese Fingerabdrücke. Leer lassen für alle Fingerabdrücke."
         },
         "readers": {
           "name": "Leser",
@@ -566,7 +610,7 @@
     },
     "enrollment_failed": {
       "name": "Anlernen fehlgeschlagen",
-      "description": "Löst aus, wenn das Anlernen eines Fingers fehlschlägt.",
+      "description": "Löst aus, wenn das Anlernen eines Fingerabdrucks fehlschlägt.",
       "fields": {
         "users": {
           "name": "Benutzer",
@@ -582,15 +626,15 @@
   "conditions": {
     "scanned_by": {
       "name": "Fingerabdruck gescannt von",
-      "description": "Prüft, ob der Fingerabdruck-Scan, der die Automatisierung gestartet hat, von einem dieser Benutzer und/oder Finger stammt. Nicht erfüllt, wenn die Automatisierung nicht durch einen Fingerprinted-Auslöser gestartet wurde oder der Finger keinem Benutzer zugeordnet ist.",
+      "description": "Prüft, ob der Fingerabdruck-Scan, der die Automatisierung gestartet hat, von einem dieser Benutzer und/oder Fingerabdrücke stammt. Nicht erfüllt, wenn die Automatisierung nicht durch einen Fingerprinted-Auslöser gestartet wurde oder der Fingerabdruck keinem Benutzer zugeordnet ist.",
       "fields": {
         "users": {
           "name": "Benutzer",
           "description": "Einer dieser Benutzer. Leer lassen für alle Benutzer."
         },
         "fingers": {
-          "name": "Finger",
-          "description": "Einer dieser Finger. Leer lassen für alle Finger."
+          "name": "Fingerabdrücke",
+          "description": "Einer dieser Fingerabdrücke. Leer lassen für alle Fingerabdrücke."
         }
       }
     }

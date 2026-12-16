@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
@@ -12,8 +14,8 @@ from homeassistant.helpers import (
 )
 from homeassistant.helpers.typing import ConfigType
 
-from .const import CONF_ESPHOME_DEVICE_ID, DOMAIN, LOGGER
-from .reader import FingerprintReader
+from .const import CONF_ESPHOME_DEVICE_ID, CONF_FINGERS, DOMAIN, LOGGER
+from .reader import FingerprintReader, finger_identifier
 from .services import async_setup_services
 
 PLATFORMS: list[Platform] = [Platform.EVENT, Platform.SENSOR]
@@ -22,10 +24,26 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 type FingerprintedConfigEntry = ConfigEntry[FingerprintReader]
 
+_CARD_URL = f"/{DOMAIN}/fingerprinted-card.js"
+
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register integration-wide actions."""
     async_setup_services(hass)
+    if hass.http is not None:
+        await hass.http.async_register_static_paths(
+            [
+                StaticPathConfig(
+                    _CARD_URL,
+                    hass.config.path(
+                        f"custom_components/{DOMAIN}/www/fingerprinted-card.js"
+                    ),
+                    cache_headers=False,
+                )
+            ]
+        )
+    if DATA_EXTRA_MODULE_URL in hass.data:
+        hass.data[DATA_EXTRA_MODULE_URL].add(_CARD_URL)
     return True
 
 
@@ -76,6 +94,36 @@ async def _async_update_listener(
         hass.config_entries.async_schedule_reload(entry.entry_id)
         return
     reader.async_subentries_changed()
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant,
+    entry: FingerprintedConfigEntry,
+    device_entry: dr.DeviceEntry,
+) -> bool:
+    """Allow removing a finger child device from the UI."""
+    # Only finger child devices are removable this way; identify by subentry.
+    for sub in entry.subentries.values():
+        finger_ids = {
+            finger_identifier(sub.subentry_id, f)
+            for f in sub.data.get(CONF_FINGERS, {})
+        }
+        matched = finger_ids & device_entry.identifiers
+        if not matched:
+            continue
+        # Find which finger this device represents and remove it from subentry data.
+        finger = next(
+            f
+            for f in sub.data.get(CONF_FINGERS, {})
+            if finger_identifier(sub.subentry_id, f) in matched
+        )
+        fingers = dict(sub.data[CONF_FINGERS])
+        del fingers[finger]
+        hass.config_entries.async_update_subentry(
+            entry, sub, data={**sub.data, CONF_FINGERS: fingers}
+        )
+        return True
+    return False
 
 
 async def async_unload_entry(

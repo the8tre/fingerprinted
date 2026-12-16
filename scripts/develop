@@ -5,4 +5,5 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-exec docker compose --profile fake up "$@"
+# exec docker compose --profile fake up "$@"
+exec docker compose --profile fake --profile fake-r307 --profile fake-sht up "$@"

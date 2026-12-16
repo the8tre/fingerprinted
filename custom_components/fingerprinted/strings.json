@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Pick the ESP",
+        "title": "Pick the ESPHome device",
         "description": "Select the ESPHome device the fingerprint reader is wired to, and name the reader.",
         "data": {
           "device": "ESPHome device",
@@ -31,8 +31,8 @@
         "title": "Map reader events",
         "description": "Enter the event names your ESP YAML fires with `homeassistant.event`. Defaults follow `esphome.{prefix}_` + event name. Leave a field empty if the ESP doesn't send it.",
         "data": {
-          "matched": "Finger matched",
-          "unmatched": "Finger not matched",
+          "matched": "Fingerprint matched",
+          "unmatched": "Fingerprint not matched",
           "enrollment_scan": "Enrollment scan",
           "enrollment_done": "Enrollment done",
           "enrollment_failed": "Enrollment failed",
@@ -46,8 +46,8 @@
         "title": "Assign captured events",
         "description": "Received from the reader:\n{captured}\n\nWarnings: {warnings}",
         "data": {
-          "matched": "Finger matched",
-          "unmatched": "Finger not matched",
+          "matched": "Fingerprint matched",
+          "unmatched": "Fingerprint not matched",
           "enrollment_scan": "Enrollment scan",
           "enrollment_done": "Enrollment done",
           "enrollment_failed": "Enrollment failed"
@@ -55,6 +55,7 @@
       }
     },
     "error": {
+      "already_configured": "This ESPHome device is already used by another reader.",
       "missing_params": "This service lacks required parameters ({missing}).",
       "invalid_event": "ESPHome event names start with `esphome.`.",
       "nothing_captured": "No event was received from this device. Check the ESP YAML, or enter names manually."
@@ -97,8 +98,8 @@
         "title": "Map reader events",
         "description": "Enter the event names your ESP YAML fires with `homeassistant.event`. Defaults follow `esphome.{prefix}_` + event name. Leave a field empty if the ESP doesn't send it.",
         "data": {
-          "matched": "Finger matched",
-          "unmatched": "Finger not matched",
+          "matched": "Fingerprint matched",
+          "unmatched": "Fingerprint not matched",
           "enrollment_scan": "Enrollment scan",
           "enrollment_done": "Enrollment done",
           "enrollment_failed": "Enrollment failed",
@@ -112,8 +113,8 @@
         "title": "Assign captured events",
         "description": "Received from the reader:\n{captured}\n\nWarnings: {warnings}",
         "data": {
-          "matched": "Finger matched",
-          "unmatched": "Finger not matched",
+          "matched": "Fingerprint matched",
+          "unmatched": "Fingerprint not matched",
           "enrollment_scan": "Enrollment scan",
           "enrollment_done": "Enrollment done",
           "enrollment_failed": "Enrollment failed"
@@ -134,7 +135,7 @@
       "entry_type": "User",
       "initiate_flow": {
         "user": "Add user",
-        "reconfigure": "Manage fingers"
+        "reconfigure": "Manage fingerprints"
       },
       "step": {
         "user": {
@@ -161,17 +162,17 @@
         },
         "reconfigure": {
           "title": "Manage {user}",
-          "description": "Enrolled fingers: {fingers}",
+          "description": "Enrolled fingerprints: {fingers}",
           "menu_options": {
-            "enroll_finger": "Enroll a finger",
+            "enroll_finger": "Enroll a fingerprint",
             "assign_slot": "Assign an existing slot",
-            "remove_finger": "Remove a finger",
+            "remove_finger": "Remove a fingerprint",
             "rename": "Rename"
           }
         },
         "enroll_finger": {
-          "title": "Enroll a finger for {user}",
-          "description": "Fingers marked ✓ are already enrolled (with their slot). Picking one enrolls it again and replaces its fingerprint.",
+          "title": "Enroll a fingerprint for {user}",
+          "description": "Fingerprints marked ✓ are already enrolled (with their slot). Picking one enrolls it again and replaces its fingerprint.",
           "data": {
             "finger": "Finger",
             "num_scans": "Number of scans"
@@ -179,15 +180,15 @@
         },
         "assign_slot": {
           "title": "Assign an existing slot to {user}",
-          "description": "Map a slot enrolled outside Home Assistant to one of {user}'s fingers. Fingers marked ✓ are already enrolled.",
+          "description": "Map a slot enrolled outside Home Assistant to one of {user}'s fingers. Fingerprints marked ✓ are already enrolled.",
           "data": {
             "slot": "Slot (finger_id)",
             "finger": "Finger"
           }
         },
         "remove_finger": {
-          "title": "Remove a finger from {user}",
-          "description": "Enrolled fingers: {fingers}. The fingerprint is also deleted from the reader.",
+          "title": "Remove a fingerprint from {user}",
+          "description": "Enrolled fingerprints: {fingers}. The fingerprint is also deleted from the reader.",
           "data": {
             "finger": "Finger"
           }
@@ -210,17 +211,18 @@
         "name_required": "Enter a name.",
         "already_configured": "This user already exists.",
         "slot_in_use": "This slot is already assigned.",
-        "finger_enrolled": "This finger is already enrolled (✓). Remove it first to enroll it again."
+        "finger_enrolled": "This fingerprint is already enrolled (✓). Remove it first to enroll it again."
       },
       "abort": {
         "not_loaded": "The reader is not loaded.",
         "enrolled": "{user}: {finger} enrolled in slot {slot}.",
         "enroll_failed": "Enrollment for {user} failed: {error}",
         "assigned": "Slot {slot} assigned to {user}'s {finger}.",
-        "removed": "Finger removed.",
-        "no_fingers": "{user} has no enrolled finger.",
-        "all_fingers_enrolled": "All of {user}'s fingers are enrolled. Remove one to enroll it again.",
-        "rename_person": "{user} is linked to a person and uses the person's name. Rename the person instead."
+        "removed": "Fingerprint removed.",
+        "no_fingers": "{user} has no enrolled fingerprint.",
+        "all_fingers_enrolled": "All of {user}'s fingerprints are enrolled. Remove one to enroll it again.",
+        "rename_person": "{user} is linked to a person and uses the person's name. Rename the person instead.",
+        "device_disabled": "This person was deleted from the system. Remove the association via the ⋮ menu on the device page."
       }
     }
   },
@@ -264,8 +266,8 @@
     },
     "sensor": {
       "enrolled": {
-        "name": "Enrolled fingers",
-        "unit_of_measurement": "fingers"
+        "name": "Enrolled fingerprints",
+        "unit_of_measurement": "fingerprints"
       },
       "last_user": {
         "name": "Last user"
@@ -286,11 +288,11 @@
         }
       },
       "user_enrolled": {
-        "name": "Enrolled fingers",
-        "unit_of_measurement": "fingers"
+        "name": "Enrolled fingerprints",
+        "unit_of_measurement": "fingerprints"
       },
       "user_fingers": {
-        "name": "Fingers"
+        "name": "Fingerprints"
       },
       "user_last_scan": {
         "name": "Last scan"
@@ -343,7 +345,7 @@
   "issues": {
     "unknown_slot": {
       "title": "Unassigned fingerprint on {reader}",
-      "description": "Slot {slot} matched but isn't linked to a user. Open the integration, pick a user → Manage fingers → Assign an existing slot."
+      "description": "Slot {slot} matched but isn't linked to a user. Open the integration, pick a user → Manage fingerprints → Assign an existing slot."
     }
   },
   "exceptions": {
@@ -375,16 +377,26 @@
       "message": "Give a finger_id, or a user and a finger."
     },
     "finger_not_enrolled": {
-      "message": "This finger isn't enrolled."
+      "message": "This fingerprint isn't enrolled."
     },
     "finger_already_enrolled": {
       "message": "{user}'s {finger} is already enrolled. Remove it first to enroll it again."
     }
   },
   "services": {
+    "list_users": {
+      "name": "List users",
+      "description": "Return all users and their enrolled fingerprints.",
+      "fields": {
+        "reader": {
+          "name": "Reader",
+          "description": "Fingerprint reader device. Optional with a single reader."
+        }
+      }
+    },
     "enroll": {
-      "name": "Enroll finger",
-      "description": "Enroll a user's finger on a free slot and wait for completion.",
+      "name": "Enroll fingerprint",
+      "description": "Enroll a user's fingerprint on a free slot and wait for completion.",
       "fields": {
         "reader": {
           "name": "Reader",
@@ -423,8 +435,8 @@
       }
     },
     "delete": {
-      "name": "Delete finger",
-      "description": "Delete a finger from the reader and its mapping.",
+      "name": "Delete fingerprint",
+      "description": "Delete a fingerprint from the reader and its mapping.",
       "fields": {
         "reader": {
           "name": "Reader",
@@ -436,7 +448,7 @@
         },
         "finger": {
           "name": "Finger",
-          "description": "Finger of the user."
+          "description": "Fingerprint of the user."
         },
         "finger_id": {
           "name": "Slot",
@@ -445,7 +457,7 @@
       }
     },
     "delete_all": {
-      "name": "Delete all fingers",
+      "name": "Delete all fingerprints",
       "description": "Wipe every fingerprint from the reader and all mappings.",
       "fields": {
         "reader": {
@@ -455,6 +467,38 @@
         "confirm": {
           "name": "Confirm",
           "description": "Must be on."
+        }
+      }
+    },
+    "delete_user": {
+      "name": "Delete user",
+      "description": "Remove a user and all their enrolled fingerprints.",
+      "fields": {
+        "reader": {
+          "name": "Reader",
+          "description": "Fingerprint reader device. Optional with a single reader."
+        },
+        "user": {
+          "name": "User",
+          "description": "User name, person entity ID or subentry ID."
+        }
+      }
+    },
+    "add_user": {
+      "name": "Add user",
+      "description": "Add a new user to the reader, linked to an HA person or by plain name.",
+      "fields": {
+        "reader": {
+          "name": "Reader",
+          "description": "Fingerprint reader device. Optional with a single reader."
+        },
+        "person_entity_id": {
+          "name": "Person",
+          "description": "HA person entity to link (e.g. person.alice)."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Plain name when not linking to an HA person."
         }
       }
     },
@@ -520,15 +564,15 @@
   "triggers": {
     "matched": {
       "name": "Fingerprint matched",
-      "description": "Triggers when an enrolled user's finger is recognized.",
+      "description": "Triggers when an enrolled user's fingerprint is recognized.",
       "fields": {
         "users": {
           "name": "Users",
           "description": "Only these users. Leave empty for any user."
         },
         "fingers": {
-          "name": "Fingers",
-          "description": "Only these fingers. Leave empty for any finger."
+          "name": "Fingerprints",
+          "description": "Only these fingerprints. Leave empty for any fingerprint."
         },
         "readers": {
           "name": "Readers",
@@ -537,7 +581,7 @@
       }
     },
     "unknown_finger": {
-      "name": "Unknown finger",
+      "name": "Unknown fingerprint",
       "description": "Triggers when a finger isn't recognized, or matches a fingerprint not assigned to a user.",
       "fields": {
         "readers": {
@@ -547,16 +591,16 @@
       }
     },
     "enrolled": {
-      "name": "Finger enrolled",
-      "description": "Triggers when a finger has been enrolled.",
+      "name": "Fingerprint enrolled",
+      "description": "Triggers when a fingerprint has been enrolled.",
       "fields": {
         "users": {
           "name": "Users",
           "description": "Only these users. Leave empty for any user."
         },
         "fingers": {
-          "name": "Fingers",
-          "description": "Only these fingers. Leave empty for any finger."
+          "name": "Fingerprints",
+          "description": "Only these fingerprints. Leave empty for any fingerprint."
         },
         "readers": {
           "name": "Readers",
@@ -566,7 +610,7 @@
     },
     "enrollment_failed": {
       "name": "Enrollment failed",
-      "description": "Triggers when enrolling a finger fails.",
+      "description": "Triggers when enrolling a fingerprint fails.",
       "fields": {
         "users": {
           "name": "Users",
@@ -582,15 +626,15 @@
   "conditions": {
     "scanned_by": {
       "name": "Fingerprint scanned by",
-      "description": "Tests whether the fingerprint scan that started the automation came from one of these users and/or fingers. False when the automation wasn't started by a Fingerprinted trigger, or the finger has no user.",
+      "description": "Tests whether the fingerprint scan that started the automation came from one of these users and/or fingerprints. False when the automation wasn't started by a Fingerprinted trigger, or the fingerprint has no user.",
       "fields": {
         "users": {
           "name": "Users",
           "description": "Any of these users. Leave empty for any user."
         },
         "fingers": {
-          "name": "Fingers",
-          "description": "Any of these fingers. Leave empty for any finger."
+          "name": "Fingerprints",
+          "description": "Any of these fingerprints. Leave empty for any fingerprint."
         }
       }
     }

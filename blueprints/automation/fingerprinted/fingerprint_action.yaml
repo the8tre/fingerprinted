@@ -1,0 +1,64 @@
+blueprint:
+  name: "Fingerprinted: run action on scan"
+  description: >
+    Run one or more actions when a registered user's fingerprint is scanned.
+    Optionally restrict to specific users, fingers, or readers.
+  domain: automation
+  source_url: https://github.com/the8tre/fingerprinted/blob/main/blueprints/automation/fingerprinted/fingerprint_action.yaml
+  input:
+    users:
+      name: Users
+      description: >
+        Which users trigger this automation. Leave empty to trigger for any user.
+      default: []
+      selector:
+        device:
+          multiple: true
+          filter:
+            - integration: fingerprinted
+              model: Fingerprint user
+    fingers:
+      name: Fingerprints
+      description: >
+        Which fingerprints trigger this automation. Leave empty to trigger for any fingerprint.
+      default: []
+      selector:
+        select:
+          multiple: true
+          translation_key: finger
+          options:
+            - left_thumb
+            - left_index
+            - left_middle
+            - left_ring
+            - left_little
+            - right_thumb
+            - right_index
+            - right_middle
+            - right_ring
+            - right_little
+    readers:
+      name: Readers
+      description: >
+        Which readers trigger this automation. Leave empty to trigger from any reader.
+      default: []
+      selector:
+        device:
+          multiple: true
+          filter:
+            - integration: fingerprinted
+              model: Fingerprint reader
+    action:
+      name: Action
+      description: Actions to run when the fingerprint is scanned.
+      selector:
+        action:
+
+trigger:
+  - platform: fingerprinted.matched
+    options:
+      users: !input users
+      fingers: !input fingers
+      readers: !input readers
+
+action: !input action

@@ -26,3 +26,29 @@ services:
     healthcheck:
       disable: true
     restart: "no"
+
+  # Fake R307/ZFM-20 optical reader (no LED): docker compose --profile fake-r307 up
+  fake-reader-r307:
+    image: ghcr.io/esphome/esphome:${ESPHOME_VERSION:-stable}
+    container_name: fingerprinted-fake-reader-r307
+    profiles: [fake-r307]
+    working_dir: /config
+    volumes:
+      - ./esphome:/config
+    command: ["run", "fake-reader-r307.yaml", "--no-logs"]
+    healthcheck:
+      disable: true
+    restart: "no"
+
+  # Fake SHT3X-D temperature+humidity sensor: docker compose --profile fake-sht up
+  fake-sht31:
+    image: ghcr.io/esphome/esphome:${ESPHOME_VERSION:-stable}
+    container_name: fingerprinted-fake-sht31
+    profiles: [fake-sht]
+    working_dir: /config
+    volumes:
+      - ./esphome:/config
+    command: ["run", "fake-sht31.yaml", "--no-logs"]
+    healthcheck:
+      disable: true
+    restart: "no"

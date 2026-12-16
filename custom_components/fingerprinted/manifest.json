@@ -3,6 +3,7 @@
   "name": "Fingerprinted",
   "after_dependencies": [
     "esphome",
+    "http",
     "person"
   ],
   "codeowners": [
