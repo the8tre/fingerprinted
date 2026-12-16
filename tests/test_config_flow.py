@@ -131,7 +131,7 @@ async def test_options_flow_edits_events_only(hass: HomeAssistant, loaded) -> No
     """Events can be edited directly; the menu shows the current names."""
     result = await hass.config_entries.options.async_init(loaded.entry_id)
     shown = result["description_placeholders"]["events"]
-    assert f"- Finger matched: `{EVENTS['matched']}`" in shown
+    assert f"- Fingerprint matched: `{EVENTS['matched']}`" in shown
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "events"}
     )

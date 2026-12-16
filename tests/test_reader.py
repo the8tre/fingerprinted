@@ -23,7 +23,7 @@ SCAN = "event.fingerprint_reader_scan"
 ENROLLMENT = "event.fingerprint_reader_enrollment"
 LAST_USER = "sensor.fingerprint_reader_last_user"
 LAST_FINGER = "sensor.fingerprint_reader_last_finger"
-ENROLLED = "sensor.fingerprint_reader_enrolled_fingers"
+ENROLLED = "sensor.fingerprint_reader_enrolled_fingerprints"
 
 
 def _alice(entry):

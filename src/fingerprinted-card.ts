@@ -85,7 +85,7 @@ const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     delete_finger_confirm: "Delete",
     delete_finger_slot: "slot",
     delete_user_confirm: "Delete user",
-    delete_user_all_fingers: "and all their fingers?",
+    delete_user_all_fingers: "and all their enrolled fingers?",
   },
   fr: {
     no_users: "Aucun utilisateur configuré.",
@@ -93,7 +93,7 @@ const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     enroll: "+ Enregistrer",
     delete_user_label: "Supprimer l'utilisateur",
     delete_label: "Supprimer",
-    no_fingers: "Aucun doigt enregistré.",
+    no_fingers: "Aucune empreinte enregistrée.",
     add_user_title: "Ajouter un utilisateur",
     link_person_hint: "Lier à une personne HA existante :",
     pick_person: "— choisir une personne —",
@@ -114,7 +114,7 @@ const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     delete_finger_confirm: "Supprimer",
     delete_finger_slot: "emplacement",
     delete_user_confirm: "Supprimer l'utilisateur",
-    delete_user_all_fingers: "et tous ses doigts ?",
+    delete_user_all_fingers: "et toutes ses empreintes enregistrées ?",
   },
   de: {
     no_users: "Keine Benutzer konfiguriert.",
@@ -143,7 +143,7 @@ const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     delete_finger_confirm: "Löschen",
     delete_finger_slot: "Slot",
     delete_user_confirm: "Benutzer löschen",
-    delete_user_all_fingers: "und alle Finger?",
+    delete_user_all_fingers: "und alle registrierten Fingerabdrücke?",
   },
 };
 
@@ -258,7 +258,17 @@ class FingerprintedCard extends LitElement {
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    this._unsubEvents?.();
+    try { this._unsubEvents?.(); } catch { /* stale sub */ }
+    this._unsubEvents = undefined;
+  }
+
+  private _errMsg(e: unknown): string {
+    if (e && typeof e === "object") {
+      const o = e as Record<string, unknown>;
+      if (typeof o.message === "string") return o.message;
+      if (typeof o.error === "string") return o.error;
+    }
+    return String(e);
   }
 
   private async _loadUsers() {
@@ -273,21 +283,25 @@ class FingerprintedCard extends LitElement {
       )) as { response: { entry_id: string; reader_name: string; users: UserInfo[] } };
       this._readerName = result.response.reader_name ?? "Fingerprinted";
       this._entryId = result.response.entry_id ?? "";
-      console.log("readerName set to", this._readerName, "users", this._users.length);
       this._users = result.response.users ?? [];
       this._error = null;
     } catch (e) {
-      this._error = String(e);
+      this._error = this._errMsg(e);
       console.error("fingerprinted list_users failed", e);
     }
   }
 
   private async _subscribeEvents() {
-    this._unsubEvents?.();
-    this._unsubEvents = await this.hass.connection.subscribeEvents(
-      (ev) => this._onFingerprintedEvent(ev.data),
-      "fingerprinted_event"
-    );
+    try { this._unsubEvents?.(); } catch { /* stale sub */ }
+    this._unsubEvents = undefined;
+    try {
+      this._unsubEvents = await this.hass.connection.subscribeEvents(
+        (ev) => this._onFingerprintedEvent(ev.data),
+        "fingerprinted_event"
+      );
+    } catch (e) {
+      console.error("fingerprinted: event subscription failed", e);
+    }
   }
 
   private _onFingerprintedEvent(ev: FingerprintedEvent) {
@@ -339,7 +353,7 @@ class FingerprintedCard extends LitElement {
       });
     } catch (e) {
       if (this._enroll.kind === "scanning") {
-        this._enroll = { kind: "failed", error: String(e) };
+        this._enroll = { kind: "failed", error: this._errMsg(e) };
       }
     }
   }
@@ -372,7 +386,7 @@ class FingerprintedCard extends LitElement {
       });
       await this._loadUsers();
     } catch (e) {
-      this._error = String(e);
+      this._error = this._errMsg(e);
     }
   }
 
@@ -391,7 +405,7 @@ class FingerprintedCard extends LitElement {
       });
       await this._loadUsers();
     } catch (e) {
-      this._error = String(e);
+      this._error = this._errMsg(e);
     }
   }
 
@@ -428,11 +442,12 @@ class FingerprintedCard extends LitElement {
         <div class="user-header">
           <ha-icon icon=${user.person_entity_id ? "mdi:account" : "mdi:account-outline"} class="user-icon"></ha-icon>
           <span class="user-name">${user.user_name}</span>
-          <mwc-button dense @click=${() => this._startEnroll(user)}>${this._t("enroll")}</mwc-button>
-          <ha-icon-button .label=${this._t("delete_user_label")} @click=${() => this._askDeleteUser(user)}>
-            <ha-icon icon="mdi:delete"></ha-icon>
-          </ha-icon-button>
-        </div>
+          ${user.disabled ? nothing : html`<mwc-button dense @click=${() => this._startEnroll(user)}>${this._t("enroll")}</mwc-button>`}
+          <span class="delete-btn">
+            <ha-icon-button .label=${this._t("delete_user_label")} @click=${() => this._askDeleteUser(user)}>
+              <ha-icon icon="mdi:delete"></ha-icon>
+            </ha-icon-button>
+          </span>        </div>
         <div class="fingers">
           ${user.fingers.length === 0
             ? html`<div class="no-fingers">${this._t("no_fingers")}</div>`
@@ -440,7 +455,7 @@ class FingerprintedCard extends LitElement {
               <div class="finger enrolled">
                 <span class="finger-label">${this._finger(fi.finger)}</span>
                 <span class="slot">#${fi.finger_id}</span>
-                <ha-icon-button .label=${this._t("delete_label")} @click=${() => this._askDelete(user.user_id, fi.finger, fi.finger_id)}>
+                <ha-icon-button .label=${this._t("delete_label")} ?disabled=${user.disabled} @click=${() => this._askDelete(user.user_id, fi.finger, fi.finger_id)}>
                   <ha-icon icon="mdi:delete"></ha-icon>
                 </ha-icon-button>
               </div>
@@ -555,7 +570,7 @@ class FingerprintedCard extends LitElement {
         this._addUser = { kind: "idle" };
         await this._loadUsers();
       } catch (e) {
-        this._error = String(e);
+        this._error = this._errMsg(e);
         this._addUser = { kind: "idle" };
       }
     } else if (s.kind === "person") {
@@ -575,7 +590,7 @@ class FingerprintedCard extends LitElement {
         this._addUser = { kind: "idle" };
         await this._loadUsers();
       } catch (e) {
-        this._error = String(e);
+        this._error = this._errMsg(e);
         this._addUser = { kind: "idle" };
       }
     }
@@ -679,6 +694,8 @@ class FingerprintedCard extends LitElement {
     }
     .card-content {
       padding: 0 16px 16px;
+      max-height: 70vh;
+      overflow-y: auto;
     }
     .error {
       color: var(--error-color);
@@ -690,9 +707,10 @@ class FingerprintedCard extends LitElement {
     .user {
       margin-bottom: 16px;
     }
-    .user.disabled {
+    .user.disabled .user-icon,
+    .user.disabled .user-name,
+    .user.disabled .fingers {
       opacity: 0.4;
-      pointer-events: none;
     }
     .user-header {
       display: flex;
@@ -723,6 +741,7 @@ class FingerprintedCard extends LitElement {
       border-radius: 6px;
       background: var(--secondary-background-color);
       font-size: 0.85em;
+      min-height: 36px;
     }
     .no-fingers {
       color: var(--secondary-text-color);
@@ -821,6 +840,62 @@ class FingerprintedCard extends LitElement {
 }
 
 customElements.define("fingerprinted-card", FingerprintedCard);
+
+// ---- card editor ------------------------------------------------------------
+
+class FingerprintedCardEditor extends LitElement {
+  @property({ attribute: false }) hass?: HomeAssistant;
+  @state() private _config: CardConfig = {};
+
+  setConfig(config: CardConfig) {
+    this._config = config;
+  }
+
+  private _valueChanged(e: CustomEvent) {
+    const value = (e.target as HTMLInputElement).value;
+    this.dispatchEvent(
+      new CustomEvent("config-changed", {
+        detail: { config: { ...this._config, reader: value || undefined } },
+        bubbles: true,
+        composed: true,
+      })
+    );
+  }
+
+  render() {
+    const lang = (this.hass?.language ?? "en").startsWith("fr")
+      ? "fr"
+      : (this.hass?.language ?? "en").startsWith("de")
+      ? "de"
+      : "en";
+    const label: Record<string, string> = {
+      en: "Reader device (optional with a single reader)",
+      fr: "Lecteur (facultatif s'il n'y a qu'un seul lecteur)",
+      de: "Lesegerät (optional bei einem einzelnen Lesegerät)",
+    };
+    return html`
+      <div class="editor">
+        <p class="hint">${label[lang]}</p>
+        <ha-device-picker
+          .hass=${this.hass}
+          .value=${this._config.reader ?? ""}
+          .label=${label[lang]}
+          .deviceFilter=${(device: { identifiers?: [string, string][]; model?: string }) =>
+            (device.identifiers ?? []).some(([domain]) => domain === "fingerprinted") &&
+            device.model === "Fingerprint reader"}
+          @value-changed=${this._valueChanged}
+        ></ha-device-picker>
+      </div>
+    `;
+  }
+
+  static styles = css`
+    .editor { padding: 16px; }
+    .hint { color: var(--secondary-text-color); font-size: 0.85em; margin: 0 0 8px; }
+  `;
+}
+
+customElements.define("fingerprinted-card-editor", FingerprintedCardEditor);
 
 // Tell HA about the card for the card picker
 (window as unknown as Record<string, unknown>)["customCards"] ??= [];

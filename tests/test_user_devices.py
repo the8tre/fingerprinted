@@ -16,8 +16,8 @@ from custom_components.fingerprinted.const import (
 
 from .conftest import FakeFingerprintReader, user_subentry
 
-ALICE_ENROLLED = "sensor.alice_enrolled_fingers"
-ALICE_FINGERS = "sensor.alice_fingers"
+ALICE_ENROLLED = "sensor.alice_enrolled_fingerprints"
+ALICE_FINGERS = "sensor.alice_fingerprints"
 ALICE_LAST_SCAN = "sensor.alice_last_scan"
 ALICE_EVENT = "event.alice_fingerprint"
 
@@ -99,8 +99,8 @@ async def test_new_user_gets_device_without_reload(hass: HomeAssistant, loaded) 
         result["flow_id"], {"name": "Bob"}
     )
     await hass.async_block_till_done()
-    assert hass.states.get("sensor.bob_enrolled_fingers").state == "0"
-    assert hass.states.get("sensor.bob_fingers").state == "None"
+    assert hass.states.get("sensor.bob_enrolled_fingerprints").state == "0"
+    assert hass.states.get("sensor.bob_fingerprints").state == "None"
     # Alice untouched, not duplicated
     assert len(hass.states.async_entity_ids("event")) == 4  # 2 reader + 2 users
 

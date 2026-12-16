@@ -31,8 +31,8 @@
         "title": "Associer les événements du lecteur",
         "description": "Saisissez les noms des événements que le YAML de votre ESP déclenche avec `homeassistant.event`. Par défaut : `esphome.{prefix}_` + nom de l'événement. Laissez un champ vide si l'ESP ne l'envoie pas.",
         "data": {
-          "matched": "Doigt reconnu",
-          "unmatched": "Doigt non reconnu",
+          "matched": "Empreinte reconnue",
+          "unmatched": "Empreinte non reconnue",
           "enrollment_scan": "Lecture d'enregistrement",
           "enrollment_done": "Enregistrement terminé",
           "enrollment_failed": "Échec de l'enregistrement",
@@ -46,8 +46,8 @@
         "title": "Attribuer les événements capturés",
         "description": "Reçus du lecteur :\n{captured}\n\nAvertissements : {warnings}",
         "data": {
-          "matched": "Doigt reconnu",
-          "unmatched": "Doigt non reconnu",
+          "matched": "Empreinte reconnue",
+          "unmatched": "Empreinte non reconnue",
           "enrollment_scan": "Lecture d'enregistrement",
           "enrollment_done": "Enregistrement terminé",
           "enrollment_failed": "Échec de l'enregistrement"
@@ -98,8 +98,8 @@
         "title": "Associer les événements du lecteur",
         "description": "Saisissez les noms des événements que le YAML de votre ESP déclenche avec `homeassistant.event`. Par défaut : `esphome.{prefix}_` + nom de l'événement. Laissez un champ vide si l'ESP ne l'envoie pas.",
         "data": {
-          "matched": "Doigt reconnu",
-          "unmatched": "Doigt non reconnu",
+          "matched": "Empreinte reconnue",
+          "unmatched": "Empreinte non reconnue",
           "enrollment_scan": "Lecture d'enregistrement",
           "enrollment_done": "Enregistrement terminé",
           "enrollment_failed": "Échec de l'enregistrement",
@@ -113,8 +113,8 @@
         "title": "Attribuer les événements capturés",
         "description": "Reçus du lecteur :\n{captured}\n\nAvertissements : {warnings}",
         "data": {
-          "matched": "Doigt reconnu",
-          "unmatched": "Doigt non reconnu",
+          "matched": "Empreinte reconnue",
+          "unmatched": "Empreinte non reconnue",
           "enrollment_scan": "Lecture d'enregistrement",
           "enrollment_done": "Enregistrement terminé",
           "enrollment_failed": "Échec de l'enregistrement"
@@ -135,7 +135,7 @@
       "entry_type": "Utilisateur",
       "initiate_flow": {
         "user": "Ajouter un utilisateur",
-        "reconfigure": "Gérer les doigts"
+        "reconfigure": "Gérer les empreintes"
       },
       "step": {
         "user": {
@@ -162,17 +162,17 @@
         },
         "reconfigure": {
           "title": "Gérer {user}",
-          "description": "Doigts enregistrés : {fingers}",
+          "description": "Empreintes enregistrées : {fingers}",
           "menu_options": {
-            "enroll_finger": "Enregistrer un doigt",
+            "enroll_finger": "Enregistrer une empreinte",
             "assign_slot": "Attribuer un emplacement existant",
-            "remove_finger": "Retirer un doigt",
+            "remove_finger": "Retirer une empreinte",
             "rename": "Renommer"
           }
         },
         "enroll_finger": {
-          "title": "Enregistrer un doigt pour {user}",
-          "description": "Les doigts marqués ✓ sont déjà enregistrés (avec leur emplacement). En choisir un le réenregistre et remplace son empreinte.",
+          "title": "Enregistrer une empreinte pour {user}",
+          "description": "Les empreintes marquées ✓ sont déjà enregistrées (avec leur emplacement). En choisir une la réenregistre et remplace son empreinte.",
           "data": {
             "finger": "Doigt",
             "num_scans": "Nombre de lectures"
@@ -187,8 +187,8 @@
           }
         },
         "remove_finger": {
-          "title": "Retirer un doigt de {user}",
-          "description": "Doigts enregistrés : {fingers}. L'empreinte est également supprimée du lecteur.",
+          "title": "Retirer une empreinte de {user}",
+          "description": "Empreintes enregistrées : {fingers}. L'empreinte est également supprimée du lecteur.",
           "data": {
             "finger": "Doigt"
           }
@@ -211,16 +211,16 @@
         "name_required": "Saisissez un nom.",
         "already_configured": "Cet utilisateur existe déjà.",
         "slot_in_use": "Cet emplacement est déjà attribué.",
-        "finger_enrolled": "Ce doigt est déjà enregistré (✓). Retirez-le d'abord pour le réenregistrer."
+        "finger_enrolled": "Cette empreinte est déjà enregistrée (✓). Retirez-la d'abord pour la réenregistrer."
       },
       "abort": {
         "not_loaded": "Le lecteur n'est pas chargé.",
         "enrolled": "{user} : {finger} enregistré dans l'emplacement {slot}.",
         "enroll_failed": "L'enregistrement pour {user} a échoué : {error}",
         "assigned": "Emplacement {slot} attribué à {finger} de {user}.",
-        "removed": "Doigt retiré.",
-        "no_fingers": "{user} n'a aucun doigt enregistré.",
-        "all_fingers_enrolled": "Tous les doigts de {user} sont enregistrés. Retirez-en un pour le réenregistrer.",
+        "removed": "Empreinte retirée.",
+        "no_fingers": "{user} n'a aucune empreinte enregistrée.",
+        "all_fingers_enrolled": "Toutes les empreintes de {user} sont enregistrées. Retirez-en une pour la réenregistrer.",
         "rename_person": "{user} est associé à une personne et utilise son nom. Renommez plutôt la personne.",
         "device_disabled": "Cette personne a été supprimée du système. Supprimez l'association via le menu ⋮ de l'appareil."
       }
@@ -266,8 +266,8 @@
     },
     "sensor": {
       "enrolled": {
-        "name": "Doigts enregistrés",
-        "unit_of_measurement": "doigts"
+        "name": "Empreintes enregistrées",
+        "unit_of_measurement": "empreintes"
       },
       "last_user": {
         "name": "Dernier utilisateur"
@@ -288,11 +288,11 @@
         }
       },
       "user_enrolled": {
-        "name": "Doigts enregistrés",
-        "unit_of_measurement": "doigts"
+        "name": "Empreintes enregistrées",
+        "unit_of_measurement": "empreintes"
       },
       "user_fingers": {
-        "name": "Doigts"
+        "name": "Empreintes"
       },
       "user_last_scan": {
         "name": "Dernière lecture"
@@ -345,7 +345,7 @@
   "issues": {
     "unknown_slot": {
       "title": "Empreinte non attribuée sur {reader}",
-      "description": "L'emplacement {slot} a été reconnu mais n'est associé à aucun utilisateur. Ouvrez l'intégration, choisissez un utilisateur → Gérer les doigts → Attribuer un emplacement existant."
+      "description": "L'emplacement {slot} a été reconnu mais n'est associé à aucun utilisateur. Ouvrez l'intégration, choisissez un utilisateur → Gérer les empreintes → Attribuer un emplacement existant."
     }
   },
   "exceptions": {
@@ -377,7 +377,7 @@
       "message": "Indiquez un finger_id, ou un utilisateur et un doigt."
     },
     "finger_not_enrolled": {
-      "message": "Ce doigt n'est pas enregistré."
+      "message": "Cette empreinte n'est pas enregistrée."
     },
     "finger_already_enrolled": {
       "message": "{finger} de {user} est déjà enregistré. Retirez-le d'abord pour le réenregistrer."
@@ -386,7 +386,7 @@
   "services": {
     "list_users": {
       "name": "Lister les utilisateurs",
-      "description": "Retourne tous les utilisateurs et leurs doigts enregistrés.",
+      "description": "Retourne tous les utilisateurs et leurs empreintes enregistrées.",
       "fields": {
         "reader": {
           "name": "Lecteur",
@@ -395,8 +395,8 @@
       }
     },
     "enroll": {
-      "name": "Enregistrer un doigt",
-      "description": "Enregistre un doigt d'un utilisateur dans un emplacement libre et attend la fin de l'opération.",
+      "name": "Enregistrer une empreinte",
+      "description": "Enregistre une empreinte d'un utilisateur dans un emplacement libre et attend la fin de l'opération.",
       "fields": {
         "reader": {
           "name": "Lecteur",
@@ -435,8 +435,8 @@
       }
     },
     "delete": {
-      "name": "Supprimer un doigt",
-      "description": "Supprime un doigt du lecteur ainsi que son association.",
+      "name": "Supprimer une empreinte",
+      "description": "Supprime une empreinte du lecteur ainsi que son association.",
       "fields": {
         "reader": {
           "name": "Lecteur",
@@ -448,7 +448,7 @@
         },
         "finger": {
           "name": "Doigt",
-          "description": "Doigt de l'utilisateur."
+          "description": "Empreinte de l'utilisateur."
         },
         "finger_id": {
           "name": "Emplacement",
@@ -457,7 +457,7 @@
       }
     },
     "delete_all": {
-      "name": "Supprimer tous les doigts",
+      "name": "Supprimer toutes les empreintes",
       "description": "Efface toutes les empreintes du lecteur et toutes les associations.",
       "fields": {
         "reader": {
@@ -472,7 +472,7 @@
     },
     "delete_user": {
       "name": "Supprimer un utilisateur",
-      "description": "Supprime un utilisateur et tous ses doigts enregistrés.",
+      "description": "Supprime un utilisateur et toutes ses empreintes enregistrées.",
       "fields": {
         "reader": {
           "name": "Lecteur",
@@ -581,7 +581,7 @@
       }
     },
     "unknown_finger": {
-      "name": "Doigt inconnu",
+      "name": "Empreinte inconnue",
       "description": "Se déclenche lorsqu'un doigt n'est pas reconnu, ou correspond à une empreinte attribuée à aucun utilisateur.",
       "fields": {
         "readers": {
@@ -591,8 +591,8 @@
       }
     },
     "enrolled": {
-      "name": "Doigt enregistré",
-      "description": "Se déclenche lorsqu'un doigt a été enregistré.",
+      "name": "Empreinte enregistrée",
+      "description": "Se déclenche lorsqu'une empreinte a été enregistrée.",
       "fields": {
         "users": {
           "name": "Utilisateurs",
