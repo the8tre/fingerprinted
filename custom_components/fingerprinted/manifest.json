@@ -6,10 +6,10 @@
     "http",
     "person"
   ],
+  "categories": ["security_safety"],
   "codeowners": [
     "@the8tre"
   ],
-  "categories": ["security_safety"],
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/the8tre/fingerprinted",
