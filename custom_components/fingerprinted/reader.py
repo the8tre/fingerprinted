@@ -161,8 +161,22 @@ class FingerprintReader:
 
     @callback
     def _on_person_changed(self, event: Event) -> None:
+        entity_id = event.data["entity_id"]
         if (state := event.data.get("new_state")) is not None:
-            self._set_user_name(self._persons()[event.data["entity_id"]], state.name)
+            self._set_user_name(self._persons()[entity_id], state.name)
+        else:
+            self._on_person_deleted(entity_id)
+
+    @callback
+    def _on_person_deleted(self, entity_id: str) -> None:
+        sub = self._persons().get(entity_id)
+        if sub is None:
+            return
+        dev_reg = dr.async_get(self.hass)
+        if (device_id := self.user_device_id(sub.subentry_id)) is not None:
+            dev_reg.async_update_device(
+                device_id, disabled_by=dr.DeviceEntryDisabler.INTEGRATION
+            )
 
     @callback
     def async_sync_person_names(self) -> None:

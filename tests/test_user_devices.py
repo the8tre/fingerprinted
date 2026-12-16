@@ -247,6 +247,29 @@ async def test_person_user_follows_person_rename(
     assert "Alice" in {s.title for s in loaded.subentries.values()}
 
 
+async def test_person_deleted_disables_user_device(
+    hass: HomeAssistant, esp: FakeFingerprintReader, loaded
+) -> None:
+    """Deleting a linked person disables the fingerprinted user device."""
+    hass.states.async_set("person.bob", "home", {"friendly_name": "Bob"})
+    hass.config_entries.async_add_subentry(
+        loaded,
+        ConfigSubentry(**user_subentry("Bob", {"left_thumb": 120}, "person.bob")),
+    )
+    await hass.async_block_till_done()
+    sub_id = next(s.subentry_id for s in loaded.subentries.values() if s.title == "Bob")
+
+    # Person entity removed (new_state=None).
+    hass.states.async_remove("person.bob")
+    await hass.async_block_till_done()
+
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, sub_id), loaded.entry_id
+    )
+    assert device is not None
+    assert device.disabled_by == dr.DeviceEntryDisabler.INTEGRATION
+
+
 async def test_person_renamed_while_stopped(
     hass: HomeAssistant, reader_entry, esp: FakeFingerprintReader
 ) -> None:
@@ -259,3 +282,41 @@ async def test_person_renamed_while_stopped(
     assert await hass.config_entries.async_setup(reader_entry.entry_id)
     await hass.async_block_till_done()
     assert "Robert" in {s.title for s in reader_entry.subentries.values()}
+
+
+async def test_remove_finger_device_from_ui(
+    hass: HomeAssistant, esp: FakeFingerprintReader, loaded
+) -> None:
+    """Removing a finger child device from the UI deletes it from subentry data."""
+    from custom_components.fingerprinted import async_remove_config_entry_device
+
+    sub = next(s for s in loaded.subentries.values() if s.title == "Alice")
+    finger = next(iter(sub.data["fingers"]))
+    dev_reg = dr.async_get(hass)
+    finger_device = dev_reg.async_get_child_device_by_identifier(
+        (DOMAIN, f"{sub.subentry_id}_{finger}"), loaded.entry_id
+    )
+    assert finger_device is not None
+
+    result = await async_remove_config_entry_device(hass, loaded, finger_device)
+    assert result is True
+
+    sub = loaded.subentries[sub.subentry_id]
+    assert finger not in sub.data.get("fingers", {})
+
+
+async def test_remove_user_device_from_ui_rejected(
+    hass: HomeAssistant, esp: FakeFingerprintReader, loaded
+) -> None:
+    """Removing a user (non-finger) device is rejected."""
+    from custom_components.fingerprinted import async_remove_config_entry_device
+
+    sub = next(s for s in loaded.subentries.values() if s.title == "Alice")
+    dev_reg = dr.async_get(hass)
+    user_device = dev_reg.async_get_device_by_identifier(
+        (DOMAIN, sub.subentry_id), loaded.entry_id
+    )
+    assert user_device is not None
+
+    result = await async_remove_config_entry_device(hass, loaded, user_device)
+    assert result is False

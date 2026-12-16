@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "ESP auswählen",
+        "title": "ESPHome-Gerät auswählen",
         "description": "Wähle das ESPHome-Gerät aus, an das der Fingerabdruckleser angeschlossen ist, und gib dem Leser einen Namen.",
         "data": {
           "device": "ESPHome-Gerät",
@@ -55,6 +55,7 @@
       }
     },
     "error": {
+      "already_configured": "Dieses ESPHome-Gerät wird bereits von einem anderen Leser verwendet.",
       "missing_params": "Diesem Dienst fehlen erforderliche Parameter ({missing}).",
       "invalid_event": "ESPHome-Ereignisnamen beginnen mit `esphome.`.",
       "nothing_captured": "Von diesem Gerät wurde kein Ereignis empfangen. Prüfe das ESP-YAML oder gib die Namen manuell ein."
@@ -220,7 +221,8 @@
         "removed": "Finger entfernt.",
         "no_fingers": "{user} hat keinen angelernten Finger.",
         "all_fingers_enrolled": "Alle Finger von {user} sind angelernt. Entferne einen, um ihn erneut anzulernen.",
-        "rename_person": "{user} ist mit einer Person verknüpft und verwendet deren Namen. Benenne stattdessen die Person um."
+        "rename_person": "{user} ist mit einer Person verknüpft und verwendet deren Namen. Benenne stattdessen die Person um.",
+        "device_disabled": "Diese Person wurde aus dem System gelöscht. Entferne die Verknüpfung über das ⋮-Menü auf der Geräteseite."
       }
     }
   },

@@ -71,12 +71,19 @@ async def test_ranking_reader_first(hass: HomeAssistant) -> None:
 
 
 async def test_configured_reader_not_listed(hass: HomeAssistant, esp) -> None:
-    """An ESP already set up as a reader is not offered again."""
+    """A configured ESP is shown with ✓ at the bottom; unconfigured listed first."""
     other = _node(hass, "second-reader", "00:00:00:00:00:0d")
     MockConfigEntry(domain=DOMAIN, unique_id=esp.device_id).add_to_hass(hass)
 
     result = await _init_flow(hass)
-    assert _listed(result) == [other.device_id]
+    # Available devices first, then configured ones.
+    assert _listed(result) == [other.device_id, esp.device_id]
+    # The configured one carries a ✓ marker.
+    selector = result["data_schema"].schema["device"]
+    configured_opt = next(o for o in selector.config["options"] if o["value"] == esp.device_id)
+    assert " ✓" in configured_opt["label"]
+    # Default is set to the first available (unconfigured) device.
+    assert result["data_schema"].schema["device"].config["options"][0]["value"] == other.device_id
 
 
 async def test_all_configured_aborts(hass: HomeAssistant, esp) -> None:

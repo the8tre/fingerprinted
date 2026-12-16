@@ -1,0 +1,79 @@
+# Fake SHT3X-D temperature + humidity sensor node.
+# Standalone ESPHome host node — no fingerprint_grow, no enrollment.
+#
+# Exposes two template sensors that the user can nudge from HA:
+#   number "Temperature setpoint"   degrees C, drives the sensor value
+#   number "Humidity setpoint"      % RH, drives the sensor value
+#   sensor "Temperature"            published on demand or every 10 s
+#   sensor "Humidity"               published on demand or every 10 s
+#   button "Push reading"           publish current setpoint values immediately
+#
+# Run: docker compose --profile fake-sht up   (see DEVELOPMENT.md)
+
+esphome:
+  name: fake-sht31
+  friendly_name: fake-sht31
+  on_boot:
+    then:
+      - component.update: temperature
+      - component.update: humidity
+
+host:
+  mac_address: "06:35:69:ab:f6:7b"
+
+logger:
+  level: DEBUG
+
+api: {}
+
+number:
+  - platform: template
+    id: temperature_set
+    name: "Temperature setpoint"
+    icon: mdi:thermometer
+    optimistic: true
+    min_value: -40
+    max_value: 125
+    step: 0.1
+    initial_value: 21.5
+    unit_of_measurement: "°C"
+    mode: box
+  - platform: template
+    id: humidity_set
+    name: "Humidity setpoint"
+    icon: mdi:water-percent
+    optimistic: true
+    min_value: 0
+    max_value: 100
+    step: 0.1
+    initial_value: 45.0
+    unit_of_measurement: "%"
+    mode: box
+
+button:
+  - platform: template
+    name: "Push reading"
+    icon: mdi:refresh
+    on_press:
+      - component.update: temperature
+      - component.update: humidity
+
+sensor:
+  - platform: template
+    id: temperature
+    name: "Temperature"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: 10s
+    lambda: "return id(temperature_set).state;"
+  - platform: template
+    id: humidity
+    name: "Humidity"
+    unit_of_measurement: "%"
+    device_class: humidity
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: 10s
+    lambda: "return id(humidity_set).state;"

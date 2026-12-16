@@ -17,7 +17,7 @@ from homeassistant.config_entries import (
 from homeassistant.const import CONF_NAME, MATCH_ALL
 from homeassistant.core import Event, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import translation
+from homeassistant.helpers import device_registry as dr, translation
 from homeassistant.helpers.selector import (
     BooleanSelector,
     EntitySelector,
@@ -311,44 +311,67 @@ class FingerprintedConfigFlow(_MappingSteps, ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Pick the ESPHome device the reader is attached to."""
         configured = {e.unique_id for e in self._async_current_entries()}
-        self._candidates = {
-            c.device_id: c
-            for c in async_candidates(self.hass)
-            if c.device_id not in configured
-        }
+        all_candidates = async_candidates(self.hass)
+        self._candidates = {c.device_id: c for c in all_candidates}
         if not self._candidates:
             return self.async_abort(reason="no_devices")
 
+        errors: dict[str, str] = {}
         if user_input is not None:
-            cand = self._candidates[user_input[CONF_DEVICE]]
-            await self.async_set_unique_id(cand.device_id)
-            self._abort_if_unique_id_configured()
-            self._title = str(user_input.get(CONF_NAME) or DEFAULT_NAME).strip()
-            self._device_name = cand.device_name
-            self._esphome_device_id = cand.device_id
-            self._esphome_entry_id = cand.entry_id
-            self._actions = guess_actions(cand.services)
-            self._events = default_events(cand.device_name)
-            return await self.async_step_actions()
+            chosen = user_input[CONF_DEVICE]
+            if chosen in configured:
+                errors[CONF_DEVICE] = "already_configured"
+            else:
+                cand = self._candidates[chosen]
+                await self.async_set_unique_id(cand.device_id)
+                self._abort_if_unique_id_configured()
+                self._title = str(
+                    user_input.get(CONF_NAME)
+                    or cand.title.replace("-", " ").replace("_", " ").title()
+                ).strip()
+                self._device_name = cand.device_name
+                self._esphome_device_id = cand.device_id
+                self._esphome_entry_id = cand.entry_id
+                self._actions = guess_actions(cand.services)
+                self._events = default_events(cand.device_name)
+                return await self.async_step_actions()
 
-        options = [
-            SelectOptionDict(
-                value=c.device_id, label=f"{c.title} ({c.score}/5 reader actions)"
-            )
-            for c in self._candidates.values()
+        available = [c for c in all_candidates if c.device_id not in configured]
+        if not available and not errors:
+            return self.async_abort(reason="no_devices")
+
+        def _opt(c: Candidate) -> SelectOptionDict:
+            label = f"{c.title} ({c.score}/5 reader actions)"
+            if c.device_id in configured:
+                label += " ✓"
+            return SelectOptionDict(value=c.device_id, label=label)
+
+        options = [_opt(c) for c in available] + [
+            _opt(c) for c in all_candidates if c.device_id in configured
         ]
+        default_device = available[0].device_id if available else options[0]["value"]
+        # Pre-fill the name from whichever candidate is currently selected.
+        selected = self._candidates.get(
+            user_input[CONF_DEVICE] if user_input else default_device
+        )
+        default_name = (
+            selected.title.replace("-", " ").replace("_", " ").title()
+            if selected
+            else DEFAULT_NAME
+        )
         return self.async_show_form(
             step_id="user",
+            errors=errors,
             data_schema=probatio.Schema(
                 {
                     probatio.Required(
-                        CONF_DEVICE, default=options[0]["value"]
+                        CONF_DEVICE, default=default_device
                     ): SelectSelector(
                         SelectSelectorConfig(
-                            options=options, mode=SelectSelectorMode.LIST
+                            options=options, mode=SelectSelectorMode.DROPDOWN
                         )
                     ),
-                    probatio.Required(CONF_NAME, default=DEFAULT_NAME): TextSelector(),
+                    probatio.Required(CONF_NAME, default=default_name): TextSelector(),
                 }
             ),
         )
@@ -494,6 +517,13 @@ class UserSubentryFlow(ConfigSubentryFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
         """Pick what to manage."""
+        sub = self._get_reconfigure_subentry()
+        if (reader := self._reader()) is not None:
+            if (device_id := reader.user_device_id(sub.subentry_id)) is not None:
+                dev_reg = dr.async_get(self.hass)
+                device = dev_reg.async_get(device_id)
+                if device is not None and device.disabled_by is not None:
+                    return self.async_abort(reason="device_disabled")
         return self.async_show_menu(
             step_id="reconfigure",
             menu_options=[

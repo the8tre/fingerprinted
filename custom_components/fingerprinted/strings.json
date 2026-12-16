@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Pick the ESP",
+        "title": "Pick the ESPHome device",
         "description": "Select the ESPHome device the fingerprint reader is wired to, and name the reader.",
         "data": {
           "device": "ESPHome device",
@@ -55,6 +55,7 @@
       }
     },
     "error": {
+      "already_configured": "This ESPHome device is already used by another reader.",
       "missing_params": "This service lacks required parameters ({missing}).",
       "invalid_event": "ESPHome event names start with `esphome.`.",
       "nothing_captured": "No event was received from this device. Check the ESP YAML, or enter names manually."
@@ -220,7 +221,8 @@
         "removed": "Finger removed.",
         "no_fingers": "{user} has no enrolled finger.",
         "all_fingers_enrolled": "All of {user}'s fingers are enrolled. Remove one to enroll it again.",
-        "rename_person": "{user} is linked to a person and uses the person's name. Rename the person instead."
+        "rename_person": "{user} is linked to a person and uses the person's name. Rename the person instead.",
+        "device_disabled": "This person was deleted from the system. Remove the association via the ⋮ menu on the device page."
       }
     }
   },
