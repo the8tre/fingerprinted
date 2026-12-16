@@ -241,6 +241,10 @@ class FingerprintedCard extends i {
         }
         catch { /* stale sub */ }
         this._unsubEvents = undefined;
+        if (this._pollInterval) {
+            clearInterval(this._pollInterval);
+            this._pollInterval = undefined;
+        }
     }
     _errMsg(e) {
         if (e && typeof e === "object") {
@@ -251,6 +255,17 @@ class FingerprintedCard extends i {
                 return o.error;
         }
         return String(e);
+    }
+    async _pollReaderName() {
+        try {
+            const result = (await this._hass.callService("fingerprinted", "list_users", this._config.reader ? { reader: this._config.reader } : {}, undefined, false, true));
+            const name = result.response.reader_name;
+            if (name && name !== this._readerName) {
+                console.log("fingerprinted: reader renamed to", name);
+                this._readerName = name;
+            }
+        }
+        catch { /* ignore poll errors */ }
     }
     async _loadUsers() {
         try {
@@ -277,6 +292,9 @@ class FingerprintedCard extends i {
         catch (e) {
             console.error("fingerprinted: event subscription failed", e);
         }
+        if (this._pollInterval)
+            clearInterval(this._pollInterval);
+        this._pollInterval = setInterval(() => this._pollReaderName(), 10000);
     }
     _onFingerprintedEvent(ev) {
         const enroll = this._enroll;

@@ -224,6 +224,7 @@ class FingerprintedCard extends LitElement {
   }
 
   private _unsubEvents?: () => void;
+  private _pollInterval?: ReturnType<typeof setInterval>;
 
   private _lang(): Lang {
     const l = this._hass?.language ?? "en";
@@ -260,6 +261,7 @@ class FingerprintedCard extends LitElement {
     super.disconnectedCallback();
     try { this._unsubEvents?.(); } catch { /* stale sub */ }
     this._unsubEvents = undefined;
+    if (this._pollInterval) { clearInterval(this._pollInterval); this._pollInterval = undefined; }
   }
 
   private _errMsg(e: unknown): string {
@@ -269,6 +271,21 @@ class FingerprintedCard extends LitElement {
       if (typeof o.error === "string") return o.error;
     }
     return String(e);
+  }
+
+  private async _pollReaderName() {
+    try {
+      const result = (await this._hass!.callService(
+        "fingerprinted", "list_users",
+        this._config.reader ? { reader: this._config.reader } : {},
+        undefined, false, true
+      )) as { response: { reader_name: string } };
+      const name = result.response.reader_name;
+      if (name && name !== this._readerName) {
+        console.log("fingerprinted: reader renamed to", name);
+        this._readerName = name;
+      }
+    } catch { /* ignore poll errors */ }
   }
 
   private async _loadUsers() {
@@ -302,6 +319,8 @@ class FingerprintedCard extends LitElement {
     } catch (e) {
       console.error("fingerprinted: event subscription failed", e);
     }
+    if (this._pollInterval) clearInterval(this._pollInterval);
+    this._pollInterval = setInterval(() => this._pollReaderName(), 10000);
   }
 
   private _onFingerprintedEvent(ev: FingerprintedEvent) {
