@@ -24,7 +24,7 @@
           "capacity": "Capacité du lecteur (emplacements)"
         },
         "data_description": {
-          "capacity": "R503 : 200, R307/ZFM-20 : 1000. Sert à choisir les emplacements libres."
+          "capacity": "Choisissez un modèle connu ou saisissez un nombre. Sert à choisir les emplacements libres."
         }
       },
       "events": {
@@ -58,6 +58,7 @@
       "already_configured": "Cet appareil ESPHome est déjà utilisé par un autre lecteur.",
       "missing_params": "Il manque des paramètres requis à ce service ({missing}).",
       "invalid_event": "Les noms d'événements ESPHome commencent par `esphome.`.",
+      "invalid_capacity": "Saisissez un nombre ou choisissez un modèle dans la liste.",
       "nothing_captured": "Aucun événement n'a été reçu de cet appareil. Vérifiez le YAML de l'ESP ou saisissez les noms manuellement."
     },
     "progress": {
@@ -91,7 +92,7 @@
           "capacity": "Capacité du lecteur (emplacements)"
         },
         "data_description": {
-          "capacity": "R503 : 200, R307/ZFM-20 : 1000. Sert à choisir les emplacements libres."
+          "capacity": "Choisissez un modèle connu ou saisissez un nombre. Sert à choisir les emplacements libres."
         }
       },
       "events": {
@@ -124,6 +125,7 @@
     "error": {
       "missing_params": "Il manque des paramètres requis à ce service ({missing}).",
       "invalid_event": "Les noms d'événements ESPHome commencent par `esphome.`.",
+      "invalid_capacity": "Saisissez un nombre ou choisissez un modèle dans la liste.",
       "nothing_captured": "Aucun événement n'a été reçu de cet appareil. Vérifiez le YAML de l'ESP ou saisissez les noms manuellement."
     },
     "progress": {
@@ -570,7 +572,7 @@
           "name": "Utilisateurs",
           "description": "Uniquement ces utilisateurs. Laissez vide pour n'importe quel utilisateur."
         },
-        "fingers": {
+        "fingerprints": {
           "name": "Empreintes",
           "description": "Uniquement ces empreintes. Laissez vide pour n'importe quelle empreinte."
         },
@@ -598,7 +600,7 @@
           "name": "Utilisateurs",
           "description": "Uniquement ces utilisateurs. Laissez vide pour n'importe quel utilisateur."
         },
-        "fingers": {
+        "fingerprints": {
           "name": "Empreintes",
           "description": "Uniquement ces empreintes. Laissez vide pour n'importe quelle empreinte."
         },
@@ -632,7 +634,7 @@
           "name": "Utilisateurs",
           "description": "L'un de ces utilisateurs. Laissez vide pour n'importe quel utilisateur."
         },
-        "fingers": {
+        "fingerprints": {
           "name": "Empreintes",
           "description": "L'une de ces empreintes. Laissez vide pour n'importe quelle empreinte."
         }

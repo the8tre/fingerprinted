@@ -24,7 +24,7 @@
           "capacity": "Kapazität des Lesers (Speicherplätze)"
         },
         "data_description": {
-          "capacity": "R503: 200, R307/ZFM-20: 1000. Wird zur Auswahl freier Speicherplätze verwendet."
+          "capacity": "Bekanntes Modell auswählen oder Zahl eingeben. Wird zur Auswahl freier Speicherplätze verwendet."
         }
       },
       "events": {
@@ -58,6 +58,7 @@
       "already_configured": "Dieses ESPHome-Gerät wird bereits von einem anderen Leser verwendet.",
       "missing_params": "Diesem Dienst fehlen erforderliche Parameter ({missing}).",
       "invalid_event": "ESPHome-Ereignisnamen beginnen mit `esphome.`.",
+      "invalid_capacity": "Gib eine Zahl ein oder wähle ein Modell aus der Liste.",
       "nothing_captured": "Von diesem Gerät wurde kein Ereignis empfangen. Prüfe das ESP-YAML oder gib die Namen manuell ein."
     },
     "progress": {
@@ -91,7 +92,7 @@
           "capacity": "Kapazität des Lesers (Speicherplätze)"
         },
         "data_description": {
-          "capacity": "R503: 200, R307/ZFM-20: 1000. Wird zur Auswahl freier Speicherplätze verwendet."
+          "capacity": "Bekanntes Modell auswählen oder Zahl eingeben. Wird zur Auswahl freier Speicherplätze verwendet."
         }
       },
       "events": {
@@ -124,6 +125,7 @@
     "error": {
       "missing_params": "Diesem Dienst fehlen erforderliche Parameter ({missing}).",
       "invalid_event": "ESPHome-Ereignisnamen beginnen mit `esphome.`.",
+      "invalid_capacity": "Gib eine Zahl ein oder wähle ein Modell aus der Liste.",
       "nothing_captured": "Von diesem Gerät wurde kein Ereignis empfangen. Prüfe das ESP-YAML oder gib die Namen manuell ein."
     },
     "progress": {
@@ -570,7 +572,7 @@
           "name": "Benutzer",
           "description": "Nur diese Benutzer. Leer lassen für alle Benutzer."
         },
-        "fingers": {
+        "fingerprints": {
           "name": "Fingerabdrücke",
           "description": "Nur diese Fingerabdrücke. Leer lassen für alle Fingerabdrücke."
         },
@@ -598,7 +600,7 @@
           "name": "Benutzer",
           "description": "Nur diese Benutzer. Leer lassen für alle Benutzer."
         },
-        "fingers": {
+        "fingerprints": {
           "name": "Fingerabdrücke",
           "description": "Nur diese Fingerabdrücke. Leer lassen für alle Fingerabdrücke."
         },
@@ -632,7 +634,7 @@
           "name": "Benutzer",
           "description": "Einer dieser Benutzer. Leer lassen für alle Benutzer."
         },
-        "fingers": {
+        "fingerprints": {
           "name": "Fingerabdrücke",
           "description": "Einer dieser Fingerabdrücke. Leer lassen für alle Fingerabdrücke."
         }

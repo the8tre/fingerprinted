@@ -95,7 +95,7 @@ async def test_matched_finger_filter(
 ) -> None:
     """Finger filter: only the listed fingers."""
     fired = await _automation(
-        hass, "matched", {"users": "alice", "fingers": ["left_thumb"]}
+        hass, "matched", {"users": "alice", "fingerprints": ["left_thumb"]}
     )
     esp.touch(3)  # right_index
     await hass.async_block_till_done()
@@ -157,7 +157,7 @@ async def test_enrollment_failed(
 
 async def test_invalid_finger_rejected(hass: HomeAssistant, loaded) -> None:
     """An unknown finger name is a config error (automation not set up)."""
-    await _automation(hass, "matched", {"fingers": ["pinky"]})
+    await _automation(hass, "matched", {"fingerprints": ["pinky"]})
     assert hass.states.get("automation.unnamed") is None or (
         hass.states.get("automation.unnamed").state == "unavailable"
     )
@@ -170,5 +170,5 @@ async def test_trigger_descriptions_load(hass: HomeAssistant, loaded) -> None:
     descriptions = await async_get_all_descriptions(hass)
     for key in ("matched", "unknown_finger", "enrolled", "enrollment_failed"):
         assert descriptions[f"{DOMAIN}.{key}"] is not None, key
-    fingers = descriptions[f"{DOMAIN}.matched"]["fields"]["fingers"]
+    fingers = descriptions[f"{DOMAIN}.matched"]["fields"]["fingerprints"]
     assert "right_index" in fingers["selector"]["select"]["options"]

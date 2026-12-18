@@ -7,7 +7,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
 import pytest
 
-from custom_components.fingerprinted.const import CONF_FINGERS, FINGERS, SUBENTRY_USER
+from custom_components.fingerprinted.const import (
+    CONF_ACTION_PARAMS,
+    CONF_FINGERS,
+    FINGERS,
+    SUBENTRY_USER,
+)
 
 from .conftest import FakeFingerprintReader
 
@@ -67,6 +72,47 @@ async def test_enroll_from_ui(
     assert result["reason"] == "enrolled"
     slot = loaded.subentries[sub.subentry_id].data[CONF_FINGERS]["left_thumb"]
     assert slot in esp.slots
+
+
+async def test_enroll_no_num_scans_field(
+    hass: HomeAssistant, esp: FakeFingerprintReader, loaded
+) -> None:
+    """When num_scans isn't detected, the field is hidden and not sent to ESP."""
+
+    # Patch _svc_enroll to accept finger_id only (FPC2532-style).
+    async def _fpc_enroll(finger_id: int) -> None:
+        esp._enroll_slot = finger_id
+        esp._enrollment = hass.async_create_task(
+            esp._run_enrollment(finger_id, 1, esp.enroll_outcome)
+        )
+
+    esp._svc_enroll = _fpc_enroll
+    hass.config_entries.async_update_entry(
+        loaded,
+        options={**loaded.options, CONF_ACTION_PARAMS: {"enroll": ["finger_id"]}},
+    )
+    await hass.async_block_till_done()
+    sub = next(iter(loaded.subentries.values()))
+    result = await hass.config_entries.subentries.async_init(
+        (loaded.entry_id, SUBENTRY_USER),
+        context={"source": SOURCE_RECONFIGURE, "subentry_id": sub.subentry_id},
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"next_step_id": "enroll_finger"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert "num_scans" not in result["data_schema"].schema
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"finger": "left_thumb"}
+    )
+    assert result["type"] is FlowResultType.SHOW_PROGRESS
+    await hass.async_block_till_done()
+    result = await hass.config_entries.subentries.async_configure(result["flow_id"])
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "enrolled"
+    # num_scans must not have been sent to the ESP
+    enroll_calls = [c for c in esp.calls if c[0] == "enroll"]
+    assert all("num_scans" not in c[1] for c in enroll_calls)
 
 
 async def test_enroll_from_ui_failure(

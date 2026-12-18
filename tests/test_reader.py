@@ -157,6 +157,73 @@ async def test_enroll_scans_do_not_match(
     assert _alice(loaded).data[CONF_FINGERS] == {"right_index": 3}
 
 
+async def test_enroll_without_num_scans(hass: HomeAssistant) -> None:
+    """When CONF_ACTION_PARAMS marks enroll as finger_id-only, num_scans is not sent."""
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.fingerprinted.const import (
+        CONF_ACTION_PARAMS,
+        CONF_ACTIONS,
+        CONF_CAPACITY,
+        CONF_EVENTS,
+    )
+
+    from .conftest import ACTIONS, user_subentry
+    from .fake_esp import DEVICE_NAME, EVENTS, SERVICES, FakeFingerprintReader
+
+    # FPC2532-style enroll: only finger_id, no num_scans.
+    fpc_enroll_desc = {
+        "fields": {
+            "finger_id": {
+                "name": "finger_id",
+                "required": True,
+                "selector": {"number": {"mode": "box"}},
+            }
+        }
+    }
+    fpc_services = {**SERVICES, "enroll": fpc_enroll_desc}
+
+    esp = FakeFingerprintReader(hass, slots={3, 120, 121}, services=fpc_services)
+    esp.install()
+
+    # Patch _svc_enroll to accept finger_id only (like FPC2532 would).
+    async def _fpc_enroll(finger_id: int) -> None:
+        esp._enroll_slot = finger_id
+        esp._enrollment = hass.async_create_task(
+            esp._run_enrollment(finger_id, 1, esp.enroll_outcome)
+        )
+
+    esp._svc_enroll = _fpc_enroll
+
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="FPC Reader",
+        unique_id=esp.device_id,
+        data={
+            "esphome_entry_id": esp.entry.entry_id,
+            "esphome_device_id": esp.device_id,
+            "device_name": DEVICE_NAME,
+        },
+        options={
+            CONF_ACTIONS: ACTIONS,
+            CONF_ACTION_PARAMS: {"enroll": ["finger_id"]},
+            CONF_EVENTS: EVENTS,
+            CONF_CAPACITY: 200,
+        },
+        subentries_data=[user_subentry("Alice", {"right_index": 3})],
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    await hass.services.async_call(
+        DOMAIN, "enroll", {"user": "Alice", "finger": "left_index"}, blocking=True
+    )
+    enroll_calls = [d for name, d in esp.calls if name == "enroll"]
+    assert enroll_calls, "enroll was not called"
+    assert all("num_scans" not in d for d in enroll_calls)
+
+
 async def test_enroll_cancelled(
     hass: HomeAssistant, esp: FakeFingerprintReader, loaded
 ) -> None:

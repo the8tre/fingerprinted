@@ -3,9 +3,10 @@
 set -euo pipefail
 
 containers=(
-  "fingerprinted-fake-reader:fake-finger (R503, RGB LED, capacity 200)"
+  "fingerprinted-fake-reader:fake-finger-r503 (R503, RGB LED, capacity 200)"
   "fingerprinted-fake-reader-r307:fake-finger-r307 (R307, no LED, capacity 162)"
   "fingerprinted-fake-sht31:fake-sht31 (SHT3X-D, temperature + humidity)"
+  "fingerprinted-fake-reader-fpc2532:fake-finger-fpc2532 (FPC2532, no LED, capacity 30)"
 )
 
 for entry in "${containers[@]}"; do
