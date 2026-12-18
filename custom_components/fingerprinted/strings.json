@@ -24,7 +24,7 @@
           "capacity": "Reader capacity (slots)"
         },
         "data_description": {
-          "capacity": "R503: 200, R307/ZFM-20: 1000. Used to pick free slots."
+          "capacity": "Pick a known model or type a number. Used to find free slots."
         }
       },
       "events": {
@@ -58,6 +58,7 @@
       "already_configured": "This ESPHome device is already used by another reader.",
       "missing_params": "This service lacks required parameters ({missing}).",
       "invalid_event": "ESPHome event names start with `esphome.`.",
+      "invalid_capacity": "Enter a number or pick a model from the list.",
       "nothing_captured": "No event was received from this device. Check the ESP YAML, or enter names manually."
     },
     "progress": {
@@ -91,7 +92,7 @@
           "capacity": "Reader capacity (slots)"
         },
         "data_description": {
-          "capacity": "R503: 200, R307/ZFM-20: 1000. Used to pick free slots."
+          "capacity": "Pick a known model or type a number. Used to find free slots."
         }
       },
       "events": {
@@ -124,6 +125,7 @@
     "error": {
       "missing_params": "This service lacks required parameters ({missing}).",
       "invalid_event": "ESPHome event names start with `esphome.`.",
+      "invalid_capacity": "Enter a number or pick a model from the list.",
       "nothing_captured": "No event was received from this device. Check the ESP YAML, or enter names manually."
     },
     "progress": {
@@ -570,7 +572,7 @@
           "name": "Users",
           "description": "Only these users. Leave empty for any user."
         },
-        "fingers": {
+        "fingerprints": {
           "name": "Fingerprints",
           "description": "Only these fingerprints. Leave empty for any fingerprint."
         },
@@ -598,7 +600,7 @@
           "name": "Users",
           "description": "Only these users. Leave empty for any user."
         },
-        "fingers": {
+        "fingerprints": {
           "name": "Fingerprints",
           "description": "Only these fingerprints. Leave empty for any fingerprint."
         },
@@ -632,7 +634,7 @@
           "name": "Users",
           "description": "Any of these users. Leave empty for any user."
         },
-        "fingers": {
+        "fingerprints": {
           "name": "Fingerprints",
           "description": "Any of these fingerprints. Leave empty for any fingerprint."
         }

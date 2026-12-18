@@ -11,6 +11,7 @@ from homeassistant.helpers.service import async_get_cached_service_description
 from .const import (
     ACTION_ALIASES,
     ACTION_KINDS,
+    ACTION_OPTIONAL_PARAMS,
     ACTION_PARAMS,
     ESPHOME_DOMAIN,
     EVENT_DEFAULT_SUFFIX,
@@ -137,4 +138,19 @@ def missing_params(
     if description is None:
         return []  # Can't tell; don't block the user.
     fields = description.get("fields", {})
-    return [p for p in ACTION_PARAMS[kind] if p not in fields]
+    optional = ACTION_OPTIONAL_PARAMS.get(kind, ())
+    return [p for p in ACTION_PARAMS[kind] if p not in fields and p not in optional]
+
+
+@callback
+def detected_params(
+    hass: HomeAssistant, device_name: str, kind: str, service: str
+) -> list[str] | None:
+    """Return the parameters the ESP service actually declares, or None if unknown."""
+    description = async_get_cached_service_description(
+        hass, ESPHOME_DOMAIN, f"{service_prefix(device_name)}{service}"
+    )
+    if description is None:
+        return None
+    fields = description.get("fields", {})
+    return [p for p in ACTION_PARAMS[kind] if p in fields]

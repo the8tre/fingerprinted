@@ -7,7 +7,7 @@ scanned_by:
           filter:
             - integration: fingerprinted
               model: Fingerprint user
-    fingers:
+    fingerprints:
       selector:
         select:
           multiple: true

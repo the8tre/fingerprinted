@@ -5,7 +5,7 @@
       filter:
         - integration: fingerprinted
           model: Fingerprint user
-.fingers: &fingers
+.fingerprints: &fingerprints
   selector:
     select:
       multiple: true
@@ -32,7 +32,7 @@
 matched:
   fields:
     users: *users
-    fingers: *fingers
+    fingerprints: *fingerprints
     readers: *readers
 unknown_finger:
   fields:
@@ -40,7 +40,7 @@ unknown_finger:
 enrolled:
   fields:
     users: *users
-    fingers: *fingers
+    fingerprints: *fingerprints
     readers: *readers
 enrollment_failed:
   fields:

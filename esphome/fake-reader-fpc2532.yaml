@@ -1,0 +1,204 @@
+# Fake fingerprint reader: FPC2532 capacitive sensor variant.
+# Same API actions as a real FPC2532: enroll (finger_id only, no num_scans),
+# cancel_enroll, delete.  No delete_all, no LED control.
+# Fires the same HA events: finger_scan_matched (finger_id + tag),
+# finger_scan_unmatched, enrollment_scan (finger_id), enrollment_done,
+# enrollment_failed.
+#
+# Drive it from Home Assistant with the entities it exposes:
+#   number "Finger to touch"     slot of the finger put on the sensor (0 = unknown)
+#   button "Touch sensor"        scan: matched if stored, unmatched otherwise
+#   select "Next enrollment"     done | failed | hold
+#   button "Start scanning"      release a held enrollment
+#   sensor "Fingerprint count", "Fingerprint last finger ID"
+#   text sensor "Stored slots"
+#
+# Run: docker compose --profile fake-fpc2532 up   (see DEVELOPMENT.md)
+
+esphome:
+  name: fake-finger-fpc2532
+  friendly_name: fake-finger-fpc2532
+  on_boot:
+    then:
+      - component.update: fingerprint_count
+      - component.update: stored_slots
+
+host:
+  mac_address: "06:35:69:ab:f6:7c"
+
+logger:
+  level: DEBUG
+
+api:
+  actions:
+    - action: enroll
+      variables:
+        finger_id: int
+      then:
+        - logger.log:
+            format: "Starting enrollment in slot %d"
+            args: [finger_id]
+        - script.execute:
+            id: do_enroll
+            slot: !lambda "return finger_id;"
+    - action: cancel_enroll
+      then:
+        - if:
+            condition:
+              script.is_running: do_enroll
+            then:
+              - script.stop: do_enroll
+              - logger.log: "Enrollment cancelled"
+              - homeassistant.event:
+                  event: esphome.fake_finger_fpc2532_enrollment_failed
+                  data:
+                    finger_id: !lambda "return to_string(id(enroll_slot));"
+    - action: delete
+      variables:
+        finger_id: int
+      then:
+        - lambda: |-
+            auto &s = id(slots);
+            s.erase(std::remove(s.begin(), s.end(), finger_id), s.end());
+            ESP_LOGI("fake", "Deleted fingerprint in slot %d", finger_id);
+        - component.update: fingerprint_count
+        - component.update: stored_slots
+
+globals:
+  - id: slots
+    type: std::vector<int>
+    initial_value: "{120, 121}"
+  - id: enroll_slot
+    type: int
+    initial_value: "0"
+  - id: release
+    type: bool
+    initial_value: "false"
+
+script:
+  - id: do_enroll
+    mode: restart
+    parameters:
+      slot: int
+    then:
+      - globals.set:
+          id: enroll_slot
+          value: !lambda "return slot;"
+      - globals.set:
+          id: release
+          value: "false"
+      - if:
+          condition:
+            lambda: 'return id(next_enrollment).current_option() == "hold";'
+          then:
+            - logger.log: "Holding: press 'Start scanning' to continue"
+            - wait_until:
+                condition:
+                  lambda: "return id(release);"
+      # FPC2532 drives scan count internally; fake uses 3 scans like the real sensor default.
+      - repeat:
+          count: 3
+          then:
+            - delay: 3s
+            - logger.log:
+                format: "Processed image %d"
+                args: ["iteration + 1"]
+            - homeassistant.event:
+                event: esphome.fake_finger_fpc2532_enrollment_scan
+                data:
+                  finger_id: !lambda "return to_string(slot);"
+      - delay: 500ms
+      - if:
+          condition:
+            lambda: 'return id(next_enrollment).current_option() == "failed";'
+          then:
+            - logger.log: "Scans do not match"
+            - homeassistant.event:
+                event: esphome.fake_finger_fpc2532_enrollment_failed
+                data:
+                  finger_id: !lambda "return to_string(slot);"
+          else:
+            - lambda: |-
+                auto &s = id(slots);
+                if (std::find(s.begin(), s.end(), slot) == s.end()) s.push_back(slot);
+                ESP_LOGI("fake", "Stored model in slot %d", slot);
+            - component.update: fingerprint_count
+            - component.update: stored_slots
+            - homeassistant.event:
+                event: esphome.fake_finger_fpc2532_enrollment_done
+                data:
+                  finger_id: !lambda "return to_string(slot);"
+
+number:
+  - platform: template
+    id: touch_slot
+    name: "Finger to touch"
+    icon: mdi:fingerprint
+    optimistic: true
+    min_value: 0
+    max_value: 1000
+    step: 1
+    initial_value: 120
+    mode: box
+select:
+  - platform: template
+    id: next_enrollment
+    name: "Next enrollment"
+    optimistic: true
+    options: ["done", "failed", "hold"]
+    initial_option: "done"
+
+button:
+  - platform: template
+    name: "Touch sensor"
+    icon: mdi:gesture-tap
+    on_press:
+      - if:
+          condition:
+            lambda: |-
+              auto &s = id(slots);
+              int slot = (int) id(touch_slot).state;
+              return slot > 0 && std::find(s.begin(), s.end(), slot) != s.end();
+          then:
+            - logger.log: "Fingerprint matched"
+            - lambda: |-
+                id(last_finger_id).publish_state(id(touch_slot).state);
+            - homeassistant.event:
+                event: esphome.fake_finger_fpc2532_finger_scan_matched
+                data:
+                  finger_id: !lambda "return to_string((int) id(touch_slot).state);"
+                  tag: "0"
+          else:
+            - logger.log: "Fingerprint not matched to any saved slots"
+            - homeassistant.event:
+                event: esphome.fake_finger_fpc2532_finger_scan_unmatched
+  - platform: template
+    name: "Start scanning"
+    icon: mdi:play
+    on_press:
+      - globals.set:
+          id: release
+          value: "true"
+
+sensor:
+  - platform: template
+    id: fingerprint_count
+    name: "Fingerprint count"
+    accuracy_decimals: 0
+    update_interval: never
+    lambda: "return id(slots).size();"
+  - platform: template
+    id: last_finger_id
+    name: "Fingerprint last finger ID"
+    accuracy_decimals: 0
+    update_interval: never
+
+text_sensor:
+  - platform: template
+    id: stored_slots
+    name: "Stored slots"
+    update_interval: never
+    lambda: |-
+      std::string out;
+      for (int s : id(slots)) out += (out.empty() ? "" : ",") + to_string(s);
+      return out.empty() ? std::string("none") : out;

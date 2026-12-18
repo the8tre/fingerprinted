@@ -2,6 +2,7 @@
 # that speaks the native API exactly like the D1 mini + R503, but simulates
 # the fingerprint_grow sensor in software.
 #
+# ESPHome node name: fake-finger-r503
 # Same API actions (enroll, cancel_enroll, delete, delete_all, rgb), same
 # events and payloads (string values, captured in tests/fixtures/events.yml),
 # and similar timing (~3 s per scan, from the device logs).
@@ -17,8 +18,8 @@
 # Run: docker compose --profile fake up   (see DEVELOPMENT.md)
 
 esphome:
-  name: fake-finger
-  friendly_name: fake-finger
+  name: fake-finger-r503
+  friendly_name: fake-finger-r503
   on_boot:
     then:
       - component.update: fingerprint_count

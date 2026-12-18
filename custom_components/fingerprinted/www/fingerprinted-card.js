@@ -70,7 +70,7 @@ const TRANSLATIONS = {
     en: {
         no_users: "No users configured.",
         add_user: "+ Add user",
-        enroll: "+ Enroll",
+        enroll: "+ New fingerprint",
         delete_user_label: "Delete user",
         delete_label: "Delete",
         no_fingers: "No fingerprints enrolled.",
@@ -99,7 +99,7 @@ const TRANSLATIONS = {
     fr: {
         no_users: "Aucun utilisateur configuré.",
         add_user: "+ Ajouter un utilisateur",
-        enroll: "+ Enregistrer",
+        enroll: "+ Nouvelle empreinte",
         delete_user_label: "Supprimer l'utilisateur",
         delete_label: "Supprimer",
         no_fingers: "Aucune empreinte enregistrée.",
@@ -128,7 +128,7 @@ const TRANSLATIONS = {
     de: {
         no_users: "Keine Benutzer konfiguriert.",
         add_user: "+ Benutzer hinzufügen",
-        enroll: "+ Registrieren",
+        enroll: "+ Neuer Fingerabdruck",
         delete_user_label: "Benutzer löschen",
         delete_label: "Löschen",
         no_fingers: "Keine Fingerabdrücke registriert.",

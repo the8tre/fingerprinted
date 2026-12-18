@@ -23,8 +23,22 @@
 ## Requirements
 
 - Home Assistant 2026.10 or later
-- An ESPHome fingerprint reader added to the **ESPHome integration** (R307, R503, R503-RGB, ZFM-20, … — anything using the [`fingerprint_grow`](https://esphome.io/components/fingerprint_grow/) component)
+- An ESPHome fingerprint reader added to the **ESPHome integration** (see supported readers below)
 - ESP YAML that fires `homeassistant.event`s and exposes API actions. Use [`esphome/fingerprinted.yaml`](esphome/fingerprinted.yaml) as a package to get the default names, or map your own names during setup.
+
+---
+
+## Supported readers
+
+| Reader | ESPHome component | Capacity |
+| --- | --- | --- |
+| R503 / R503-RGB | [`fingerprint_grow`](https://esphome.io/components/fingerprint_grow/) | 200 |
+| R503S | [`fingerprint_grow`](https://esphome.io/components/fingerprint_grow/) | 150 |
+| R307 | [`fingerprint_grow`](https://esphome.io/components/fingerprint_grow/) | 1000 |
+| ZFM-20 | [`fingerprint_grow`](https://esphome.io/components/fingerprint_grow/) | 162 |
+| FPC2532 | [`fingerprint_FPC2532`](https://github.com/luigi-pi/fingerprint_fpc2532) | 30 |
+
+Any reader that exposes the same ESPHome API actions and events will also work — the integration lets you map custom service and event names during setup.
 
 ---
 
@@ -138,7 +152,18 @@ Each enrolled fingerprint is a child device of its user ("Right index", …), ad
 | `fingerprinted.cancel_enroll` | — |
 | `fingerprinted.delete` | `user` + `finger`, or `finger_id` |
 | `fingerprinted.delete_all` | `confirm: true` |
-| `fingerprinted.led_control` | `state` (default `flashing`), `color`, `speed`, `count` (aura LED readers only) |
+| `fingerprinted.led_control` | `state`, `color`, `speed`, `count` — R503-RGB and similar only (see below) |
+
+### LED control parameters
+
+Only readers with an aura LED (R503-RGB, and other `fingerprint_grow` readers with RGB support) expose the `led_control` action. Map it to the `rgb` or `aura_led_control` service during setup; leave it unmapped for readers without an LED (R307, FPC2532, …).
+
+| Parameter | Values | Default | Description |
+| --- | --- | --- | --- |
+| `state` | `breathing`, `flashing`, `always_on`, `always_off`, `gradual_on`, `gradual_off` | `flashing` | LED effect |
+| `color` | `red`, `blue`, `purple`, `green`, `yellow`, `cyan`, `white` | `blue` | LED color |
+| `speed` | 0–255 | 100 | Effect speed |
+| `count` | 0–255 | 0 | Repetitions; `0` = infinite |
 
 ---
 
@@ -148,9 +173,9 @@ Use the Fingerprinted triggers (**automation editor → Add trigger → Fingerpr
 
 | Trigger | Fires when | Options (all optional) |
 | --- | --- | --- |
-| `fingerprinted.matched` | An enrolled user's fingerprint is recognized | `users`, `fingers`, `readers` |
+| `fingerprinted.matched` | An enrolled user's fingerprint is recognized | `users`, `fingerprints`, `readers` |
 | `fingerprinted.unknown_finger` | A fingerprint isn't recognized, or matches an unassigned slot | `readers` |
-| `fingerprinted.enrolled` | A fingerprint has been enrolled | `users`, `fingers`, `readers` |
+| `fingerprinted.enrolled` | A fingerprint has been enrolled | `users`, `fingerprints`, `readers` |
 | `fingerprinted.enrollment_failed` | Enrolling a fingerprint fails | `users`, `readers` |
 
 `users` accepts user devices in the editor, or `person.alice` / a user name in YAML. The trigger data exposes `trigger.user_name`, `trigger.person_entity_id`, `trigger.user_id`, `trigger.finger`, `trigger.finger_id`, `trigger.confidence` and `trigger.reader_device_id`.
@@ -177,7 +202,7 @@ A ready-made blueprint for the most common case — **run an action when a finge
 
 ## Automation condition
 
-`fingerprinted.scanned_by` (**automation editor → Add condition → Fingerprinted**) checks the scan that triggered the automation against `users` and/or `fingers`. Both are optional; when both are set the scan must match both. Use it to branch per user inside a single automation:
+`fingerprinted.scanned_by` (**automation editor → Add condition → Fingerprinted**) checks the scan that triggered the automation against `users` and/or `fingerprints`. Both are optional; when both are set the scan must match both. Use it to branch per user inside a single automation:
 
 ![Condition editor](assets/automation.png)
 
@@ -194,7 +219,7 @@ actions:
           - condition: fingerprinted.scanned_by
             options:
               users: [person.bob]
-              fingers: [left_little]
+              fingerprints: [left_little]
         sequence:
           - action: notify.notify
             data:

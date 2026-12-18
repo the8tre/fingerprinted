@@ -19,6 +19,7 @@ from .const import (
     ACTION_DELETE_ALL,
     ACTION_ENROLL,
     ACTION_LED_CONTROL,
+    CONF_ACTION_PARAMS,
     CONF_ACTIONS,
     CONF_CAPACITY,
     CONF_DEVICE_NAME,
@@ -110,6 +111,11 @@ class FingerprintReader:
     def actions(self) -> dict[str, str]:
         """Logical action → ESP service suffix (unmapped ones omitted)."""
         return {k: v for k, v in self.entry.options.get(CONF_ACTIONS, {}).items() if v}
+
+    @property
+    def action_params(self) -> dict[str, list[str] | None]:
+        """Detected params per logical action (None = unknown / not stored yet)."""
+        return dict(self.entry.options.get(CONF_ACTION_PARAMS, {}))
 
     @property
     def capacity(self) -> int:
@@ -553,6 +559,10 @@ class FingerprintReader:
                 translation_key="esp_unavailable",
                 translation_placeholders={"service": f"{ESPHOME_DOMAIN}.{service}"},
             )
+        # Filter to params the reader actually declared (None = unknown → send all).
+        allowed = self.action_params.get(action)
+        if allowed is not None:
+            data = {k: v for k, v in data.items() if k in allowed}
         await self.hass.services.async_call(
             ESPHOME_DOMAIN, service, data, blocking=True
         )

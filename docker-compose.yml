@@ -40,6 +40,19 @@ services:
       disable: true
     restart: "no"
 
+  # Fake FPC2532 capacitive reader (no delete_all, no LED): docker compose --profile fake-fpc2532 up
+  fake-reader-fpc2532:
+    image: ghcr.io/esphome/esphome:${ESPHOME_VERSION:-stable}
+    container_name: fingerprinted-fake-reader-fpc2532
+    profiles: [fake-fpc2532]
+    working_dir: /config
+    volumes:
+      - ./esphome:/config
+    command: ["run", "fake-reader-fpc2532.yaml", "--no-logs"]
+    healthcheck:
+      disable: true
+    restart: "no"
+
   # Fake SHT3X-D temperature+humidity sensor: docker compose --profile fake-sht up
   fake-sht31:
     image: ghcr.io/esphome/esphome:${ESPHOME_VERSION:-stable}

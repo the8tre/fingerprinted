@@ -20,9 +20,19 @@ CONF_DEVICE_NAME: Final = "device_name"
 
 # Config entry options
 CONF_ACTIONS: Final = "actions"
+CONF_ACTION_PARAMS: Final = "action_params"
 CONF_EVENTS: Final = "events"
 CONF_CAPACITY: Final = "capacity"
 DEFAULT_CAPACITY: Final = 200
+
+# Known sensor capacities; used as presets in the capacity selector.
+SENSOR_CAPACITIES: Final = {
+    "R503 / R503-RGB": 200,
+    "R503S": 150,
+    "R307": 1000,
+    "ZFM-20": 162,
+    "FPC2532": 30,
+}
 
 # Subentry data
 CONF_KIND: Final = "kind"
@@ -86,6 +96,11 @@ ACTION_PARAMS: Final = {
     ACTION_DELETE: ("finger_id",),
     ACTION_DELETE_ALL: (),
     ACTION_LED_CONTROL: ("state", "speed", "color", "count"),
+}
+
+# Params the integration handles gracefully when absent (not flagged as missing).
+ACTION_OPTIONAL_PARAMS: Final = {
+    ACTION_ENROLL: ("num_scans",),
 }
 
 # ESP service names recognised for each logical action (first match wins)

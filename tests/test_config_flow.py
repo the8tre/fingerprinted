@@ -42,7 +42,7 @@ async def test_full_flow_with_defaults(
     assert defaults == ACTIONS
 
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {**ACTIONS, "capacity": 200}
+        result["flow_id"], {**ACTIONS, "capacity": "200"}
     )
     assert result["step_id"] == "events"
     result = await hass.config_entries.flow.async_configure(
@@ -65,7 +65,7 @@ async def test_actions_missing_params(
         result["flow_id"], {"device": esp.device_id}
     )
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {**ACTIONS, "enroll": "cancel_enroll", "capacity": 200}
+        result["flow_id"], {**ACTIONS, "enroll": "cancel_enroll", "capacity": "200"}
     )
     assert result["errors"] == {"enroll": "missing_params"}
 
@@ -79,7 +79,7 @@ async def test_listen_and_pick(hass: HomeAssistant, esp: FakeFingerprintReader) 
         result["flow_id"], {"device": esp.device_id}
     )
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {**ACTIONS, "capacity": 200}
+        result["flow_id"], {**ACTIONS, "capacity": "200"}
     )
     with patch("custom_components.fingerprinted.const.LISTEN_SECONDS", 0.05):
         result = await hass.config_entries.flow.async_configure(
@@ -118,7 +118,7 @@ async def test_options_flow_remaps_and_reloads(hass: HomeAssistant, loaded) -> N
         result["flow_id"], {"next_step_id": "actions"}
     )
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {**ACTIONS, "led_control": "-", "capacity": 1000}
+        result["flow_id"], {**ACTIONS, "led_control": "-", "capacity": "1000"}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY  # saved, no events page
     await hass.async_block_till_done()

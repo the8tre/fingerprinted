@@ -35,7 +35,9 @@ import probatio
 
 from . import const
 from .const import (
+    ACTION_ENROLL,
     ACTION_KINDS,
+    CONF_ACTION_PARAMS,
     CONF_ACTIONS,
     CONF_CAPACITY,
     CONF_DEVICE_NAME,
@@ -54,12 +56,14 @@ from .const import (
     FINGERS,
     KIND_NAME,
     KIND_PERSON,
+    SENSOR_CAPACITIES,
     SUBENTRY_USER,
 )
 from .discovery import (
     Candidate,
     async_candidates,
     default_events,
+    detected_params,
     guess_actions,
     guess_event_kind,
     missing_params,
@@ -88,6 +92,7 @@ class _MappingSteps:
     _device_name: str
     _esphome_device_id: str
     _actions: dict[str, str | None]
+    _action_params: dict[str, list[str] | None]
     _events: dict[str, str]
     _capacity: int
     _captured: dict[str, set[str]]
@@ -101,6 +106,7 @@ class _MappingSteps:
     def _mapping(self) -> dict[str, Any]:
         return {
             CONF_ACTIONS: self._actions,
+            CONF_ACTION_PARAMS: self._action_params,
             CONF_EVENTS: self._events,
             CONF_CAPACITY: self._capacity,
         }
@@ -128,7 +134,17 @@ class _MappingSteps:
                     missing.append(f"{service}: {', '.join(params)}")
             if not errors:
                 self._actions = actions
-                self._capacity = int(user_input[CONF_CAPACITY])
+                self._action_params = {
+                    kind: detected_params(self.hass, self._device_name, kind, service)
+                    if service
+                    else None
+                    for kind, service in actions.items()
+                }
+                try:
+                    self._capacity = int(float(user_input[CONF_CAPACITY]))
+                except ValueError, TypeError:
+                    errors[CONF_CAPACITY] = "invalid_capacity"
+            if not errors:
                 if self._chain:
                     return await self.async_step_events()
                 return await self._async_finish()
@@ -146,9 +162,17 @@ class _MappingSteps:
             ): selector
             for kind in ACTION_KINDS
         }
-        schema[probatio.Required(CONF_CAPACITY, default=self._capacity)] = (
-            NumberSelector(
-                NumberSelectorConfig(min=1, max=3000, mode=NumberSelectorMode.BOX)
+        capacity_options = [
+            SelectOptionDict(value=str(cap), label=f"{model} ({cap})")
+            for model, cap in SENSOR_CAPACITIES.items()
+        ]
+        schema[probatio.Required(CONF_CAPACITY, default=str(self._capacity))] = (
+            SelectSelector(
+                SelectSelectorConfig(
+                    options=capacity_options,
+                    custom_value=True,
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
             )
         )
         return self.async_show_form(  # type: ignore[attr-defined]
@@ -287,6 +311,7 @@ class FingerprintedConfigFlow(_MappingSteps, ConfigFlow, domain=DOMAIN):
         self._candidates: dict[str, Candidate] = {}
         self._capacity = DEFAULT_CAPACITY
         self._actions = {}
+        self._action_params = {}
         self._events = {}
         self._captured = {}
         self._title = ""
@@ -401,6 +426,7 @@ class FingerprintedOptionsFlow(_MappingSteps, OptionsFlow):
         self._device_name = entry.data[CONF_DEVICE_NAME]
         self._esphome_device_id = entry.data[CONF_ESPHOME_DEVICE_ID]
         self._actions = dict(entry.options.get(CONF_ACTIONS, {}))
+        self._action_params = dict(entry.options.get(CONF_ACTION_PARAMS, {}))
         self._events = dict(entry.options.get(CONF_EVENTS, {}))
         self._capacity = int(entry.options.get(CONF_CAPACITY, DEFAULT_CAPACITY))
         self._captured = {}
@@ -599,6 +625,14 @@ class UserSubentryFlow(ConfigSubentryFlow):
             return None
         return entry.runtime_data
 
+    def _enroll_num_scans_supported(self) -> bool:
+        """Return True when the ESP enroll service accepts num_scans."""
+        params = self._get_entry().options.get(CONF_ACTION_PARAMS, {})
+        allowed = params.get(ACTION_ENROLL)
+        if allowed is None:
+            return True  # unknown → show it (backward compat)
+        return "num_scans" in allowed
+
     async def async_step_enroll_finger(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
@@ -608,25 +642,25 @@ class UserSubentryFlow(ConfigSubentryFlow):
         if not self._free_fingers():
             return await self._abort_all_enrolled()
         errors: dict[str, str] = {}
+        num_scans_supported = self._enroll_num_scans_supported()
         if user_input is not None:
             self._finger = user_input["finger"]
-            self._num_scans = int(user_input["num_scans"])
+            if num_scans_supported:
+                self._num_scans = int(user_input["num_scans"])
             self._replace = self._finger in self._fingers()
             if self._replace:
                 return await self.async_step_confirm_replace()
             return await self.async_step_enroll_progress()
+        schema: dict[Any, Any] = {
+            probatio.Required("finger"): await self._marked_finger_selector(),
+        }
+        if num_scans_supported:
+            schema[probatio.Required("num_scans", default=2)] = NumberSelector(
+                NumberSelectorConfig(min=1, max=6, mode=NumberSelectorMode.SLIDER)
+            )
         return self.async_show_form(
             step_id="enroll_finger",
-            data_schema=probatio.Schema(
-                {
-                    probatio.Required("finger"): await self._marked_finger_selector(),
-                    probatio.Required("num_scans", default=2): NumberSelector(
-                        NumberSelectorConfig(
-                            min=1, max=6, mode=NumberSelectorMode.SLIDER
-                        )
-                    ),
-                }
-            ),
+            data_schema=probatio.Schema(schema),
             errors=errors,
             description_placeholders=await self._placeholders(),
         )

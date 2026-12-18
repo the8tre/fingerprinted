@@ -26,7 +26,7 @@ from .const import (
 )
 
 CONF_USERS = "users"
-CONF_FINGERS_FILTER = "fingers"
+CONF_FINGERS_FILTER = "fingerprints"
 CONF_READERS = "readers"
 
 STR_LIST = probatio.All(probatio.EnsureList(), [cv.string])

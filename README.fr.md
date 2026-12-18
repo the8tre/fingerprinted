@@ -23,8 +23,22 @@
 ## Prérequis
 
 - Home Assistant 2026.10 ou ultérieur
-- Un lecteur d'empreintes ESPHome ajouté à l'**intégration ESPHome** (R307, R503, R503-RGB, ZFM-20, … — tout ce qui utilise le composant [`fingerprint_grow`](https://esphome.io/components/fingerprint_grow/))
+- Un lecteur d'empreintes ESPHome ajouté à l'**intégration ESPHome** (voir lecteurs compatibles ci-dessous)
 - YAML ESP qui envoie des `homeassistant.event` et expose des actions API. Utilisez [`esphome/fingerprinted.yaml`](esphome/fingerprinted.yaml) comme package pour obtenir les noms par défaut, ou mappez vos propres noms lors de la configuration.
+
+---
+
+## Lecteurs compatibles
+
+| Lecteur | Composant ESPHome | Capacité |
+| --- | --- | --- |
+| R503 / R503-RGB | [`fingerprint_grow`](https://esphome.io/components/fingerprint_grow/) | 200 |
+| R503S | [`fingerprint_grow`](https://esphome.io/components/fingerprint_grow/) | 150 |
+| R307 | [`fingerprint_grow`](https://esphome.io/components/fingerprint_grow/) | 1000 |
+| ZFM-20 | [`fingerprint_grow`](https://esphome.io/components/fingerprint_grow/) | 162 |
+| FPC2532 | [`fingerprint_FPC2532`](https://github.com/luigi-pi/fingerprint_fpc2532) | 30 |
+
+Tout lecteur exposant les mêmes actions et événements ESPHome est également compatible — l'intégration permet de mapper des noms personnalisés lors de la configuration.
 
 ---
 
@@ -138,7 +152,18 @@ Chaque empreinte enregistrée est un appareil enfant de son utilisateur (« Inde
 | `fingerprinted.cancel_enroll` | — |
 | `fingerprinted.delete` | `user` + `finger`, ou `finger_id` |
 | `fingerprinted.delete_all` | `confirm: true` |
-| `fingerprinted.led_control` | `state` (défaut `flashing`), `color`, `speed`, `count` (lecteurs LED aura uniquement) |
+| `fingerprinted.led_control` | `state`, `color`, `speed`, `count` — R503-RGB et similaires uniquement (voir ci-dessous) |
+
+### Paramètres du contrôle LED
+
+Seuls les lecteurs équipés d'une LED aura (R503-RGB et autres lecteurs `fingerprint_grow` avec support RGB) exposent l'action `led_control`. Associez-la au service `rgb` ou `aura_led_control` lors de la configuration ; laissez-la non mappée pour les lecteurs sans LED (R307, FPC2532, …).
+
+| Paramètre | Valeurs | Défaut | Description |
+| --- | --- | --- | --- |
+| `state` | `breathing`, `flashing`, `always_on`, `always_off`, `gradual_on`, `gradual_off` | `flashing` | Effet LED |
+| `color` | `red`, `blue`, `purple`, `green`, `yellow`, `cyan`, `white` | `blue` | Couleur |
+| `speed` | 0–255 | 100 | Vitesse de l'effet |
+| `count` | 0–255 | 0 | Répétitions ; `0` = infini |
 
 ---
 
@@ -148,9 +173,9 @@ Utilisez les déclencheurs Fingerprinted (**éditeur d'automatisation → Ajoute
 
 | Déclencheur | Se déclenche quand | Options (toutes optionnelles) |
 | --- | --- | --- |
-| `fingerprinted.matched` | L'empreinte d'un utilisateur enregistré est reconnue | `users`, `fingers`, `readers` |
+| `fingerprinted.matched` | L'empreinte d'un utilisateur enregistré est reconnue | `users`, `fingerprints`, `readers` |
 | `fingerprinted.unknown_finger` | Une empreinte n'est pas reconnue, ou correspond à un emplacement non assigné | `readers` |
-| `fingerprinted.enrolled` | Une empreinte a été enregistrée | `users`, `fingers`, `readers` |
+| `fingerprinted.enrolled` | Une empreinte a été enregistrée | `users`, `fingerprints`, `readers` |
 | `fingerprinted.enrollment_failed` | L'enregistrement d'une empreinte échoue | `users`, `readers` |
 
 `users` accepte des appareils utilisateur dans l'éditeur, ou `person.alice` / un nom d'utilisateur en YAML. Les données du déclencheur exposent `trigger.user_name`, `trigger.person_entity_id`, `trigger.user_id`, `trigger.finger`, `trigger.finger_id`, `trigger.confidence` et `trigger.reader_device_id`.
@@ -177,7 +202,7 @@ Un blueprint prêt à l'emploi pour le cas le plus courant — **exécuter une a
 
 ## Condition d'automatisation
 
-`fingerprinted.scanned_by` (**éditeur d'automatisation → Ajouter une condition → Fingerprinted**) vérifie le scan qui a déclenché l'automatisation par rapport à `users` et/ou `fingers`. Les deux sont optionnels ; quand les deux sont définis, le scan doit correspondre aux deux. Utilisez-le pour brancher par utilisateur dans une seule automatisation :
+`fingerprinted.scanned_by` (**éditeur d'automatisation → Ajouter une condition → Fingerprinted**) vérifie le scan qui a déclenché l'automatisation par rapport à `users` et/ou `fingerprints`. Les deux sont optionnels ; quand les deux sont définis, le scan doit correspondre aux deux. Utilisez-le pour brancher par utilisateur dans une seule automatisation :
 
 ![Éditeur de condition](assets/automation.png)
 
@@ -194,7 +219,7 @@ actions:
           - condition: fingerprinted.scanned_by
             options:
               users: [person.bob]
-              fingers: [left_little]
+              fingerprints: [left_little]
         sequence:
           - action: notify.notify
             data:
