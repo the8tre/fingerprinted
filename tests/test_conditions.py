@@ -159,7 +159,9 @@ async def test_other_trigger_is_false(hass: HomeAssistant, loaded) -> None:
 async def test_invalid_finger_rejected(hass: HomeAssistant, loaded) -> None:
     """An unknown finger name is a config error."""
     await _automation(
-        hass, [_branch("x", {"fingerprints": ["pinky"]})], {"trigger": f"{DOMAIN}.matched"}
+        hass,
+        [_branch("x", {"fingerprints": ["pinky"]})],
+        {"trigger": f"{DOMAIN}.matched"},
     )
     state = hass.states.get("automation.unnamed")
     assert state is None or state.state == "unavailable"
@@ -170,7 +172,9 @@ async def test_condition_descriptions_load(hass: HomeAssistant, loaded) -> None:
     descriptions = await async_get_all_descriptions(hass)
     desc = descriptions[f"{DOMAIN}.scanned_by"]
     assert desc is not None
-    assert "right_index" in desc["fields"]["fingerprints"]["selector"]["select"]["options"]
+    assert (
+        "right_index" in desc["fields"]["fingerprints"]["selector"]["select"]["options"]
+    )
 
 
 async def test_false_without_scan(hass: HomeAssistant, loaded) -> None:
