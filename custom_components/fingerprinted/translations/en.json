@@ -77,7 +77,8 @@
         "menu_options": {
           "events": "Edit event names",
           "listen": "Capture events from the reader",
-          "actions": "Edit actions and capacity"
+          "actions": "Edit actions and capacity",
+          "delete_all": "Delete all fingerprints"
         }
       },
       "actions": {
@@ -120,13 +121,23 @@
           "enrollment_done": "Enrollment done",
           "enrollment_failed": "Enrollment failed"
         }
+      },
+      "delete_all": {
+        "title": "Delete all fingerprints",
+        "description": "This will delete all enrolled fingerprints from the reader. This cannot be undone.\n\nType {confirm_word} to confirm.",
+        "data": {
+          "confirm": "Confirmation",
+          "confirm_word": "DELETE"
+        }
       }
     },
     "error": {
       "missing_params": "This service lacks required parameters ({missing}).",
       "invalid_event": "ESPHome event names start with `esphome.`.",
       "invalid_capacity": "Enter a number or pick a model from the list.",
-      "nothing_captured": "No event was received from this device. Check the ESP YAML, or enter names manually."
+      "nothing_captured": "No event was received from this device. Check the ESP YAML, or enter names manually.",
+      "wrong_confirmation": "Type {confirm_word} (in uppercase) to confirm.",
+      "unavailable": "The reader is unavailable. Check that the ESPHome device is online."
     },
     "progress": {
       "listen": "Listening for {seconds} seconds. Touch the fingerprint sensor now."

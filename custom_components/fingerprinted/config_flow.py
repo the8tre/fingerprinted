@@ -35,6 +35,7 @@ import probatio
 
 from . import const
 from .const import (
+    ACTION_DELETE_ALL,
     ACTION_ENROLL,
     ACTION_KINDS,
     CONF_ACTION_PARAMS,
@@ -434,9 +435,12 @@ class FingerprintedOptionsFlow(_MappingSteps, OptionsFlow):
         labels = await translation.async_get_translations(
             self.hass, self.hass.config.language, "options", {DOMAIN}
         )
+        menu_options = ["events", "listen", "actions"]
+        if self._actions.get(ACTION_DELETE_ALL):
+            menu_options.append("delete_all")
         return self.async_show_menu(
             step_id="init",
-            menu_options=["events", "listen", "actions"],
+            menu_options=menu_options,
             description_placeholders={
                 "events": "\n".join(
                     f"- {labels.get(prefix + kind, kind)}: "
@@ -448,6 +452,34 @@ class FingerprintedOptionsFlow(_MappingSteps, OptionsFlow):
 
     async def _async_finish(self) -> ConfigFlowResult:
         return self.async_create_entry(data=self._mapping())
+
+    async def async_step_delete_all(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Confirm and execute delete_all on the reader."""
+        errors: dict[str, str] = {}
+        translations = await translation.async_get_translations(
+            self.hass, self.hass.config.language, "options", {DOMAIN}
+        )
+        confirm_word: str = translations.get(
+            f"component.{DOMAIN}.options.step.delete_all.data.confirm_word", "DELETE"
+        )
+        if user_input is not None:
+            if user_input.get("confirm", "").strip().upper() == confirm_word.upper():
+                try:
+                    await self.config_entry.runtime_data.async_delete_all()
+                except HomeAssistantError:
+                    errors["base"] = "unavailable"
+                else:
+                    return await self._async_finish()
+            else:
+                errors["confirm"] = "wrong_confirmation"
+        return self.async_show_form(
+            step_id="delete_all",
+            data_schema=probatio.Schema({probatio.Required("confirm"): TextSelector()}),
+            errors=errors,
+            description_placeholders={"confirm_word": confirm_word},
+        )
 
 
 class UserSubentryFlow(ConfigSubentryFlow):

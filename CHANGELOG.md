@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.0]
+
+### Added
+- **Delete all fingerprints** option in the reader's settings menu (only shown when the reader supports it). Requires typing a confirmation word to proceed. Localized: DELETE / SUPPRIMER / LÖSCHEN.
+
 ## [1.1.0] 
 
 ### Added

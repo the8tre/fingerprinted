@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
@@ -113,7 +113,7 @@ async def test_options_flow_remaps_and_reloads(hass: HomeAssistant, loaded) -> N
     """Options flow edits the mapping and reloads the entry."""
     result = await hass.config_entries.options.async_init(loaded.entry_id)
     assert result["type"] is FlowResultType.MENU
-    assert result["menu_options"] == ["events", "listen", "actions"]
+    assert "delete_all" in result["menu_options"]
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "actions"}
     )
@@ -166,3 +166,66 @@ async def test_options_flow_listen_from_menu(
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert loaded.options[CONF_EVENTS]["matched"] == EVENTS["matched"]
     assert loaded.options[CONF_EVENTS]["unmatched"] == ""
+
+
+async def test_options_delete_all_in_menu(hass: HomeAssistant, loaded) -> None:
+    """delete_all appears in menu when mapped."""
+    result = await hass.config_entries.options.async_init(loaded.entry_id)
+    assert result["type"] is FlowResultType.MENU
+    assert "delete_all" in result["menu_options"]
+
+
+async def test_options_delete_all_wrong_confirmation(
+    hass: HomeAssistant, loaded
+) -> None:
+    """Wrong confirmation string is rejected."""
+    result = await hass.config_entries.options.async_init(loaded.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "delete_all"}
+    )
+    assert result["step_id"] == "delete_all"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"confirm": "nope"}
+    )
+    assert result["errors"] == {"confirm": "wrong_confirmation"}
+
+
+async def test_options_delete_all_confirmed(hass: HomeAssistant, loaded) -> None:
+    """Correct confirmation calls async_delete_all and saves."""
+    result = await hass.config_entries.options.async_init(loaded.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "delete_all"}
+    )
+    assert result["step_id"] == "delete_all"
+    with patch.object(
+        loaded.runtime_data, "async_delete_all", new_callable=AsyncMock
+    ) as mock_delete:
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {"confirm": "DELETE"}
+        )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    mock_delete.assert_awaited_once()
+
+
+async def test_options_delete_all_not_in_menu_when_unmapped(
+    hass: HomeAssistant, esp: FakeFingerprintReader, reader_entry
+) -> None:
+    """delete_all absent from menu when not mapped."""
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    no_delete_all = MockConfigEntry(
+        domain=DOMAIN,
+        title="Fingerprint reader",
+        unique_id=esp.device_id,
+        data=reader_entry.data,
+        options={
+            **reader_entry.options,
+            CONF_ACTIONS: {**ACTIONS, "delete_all": None},
+        },
+    )
+    no_delete_all.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(no_delete_all.entry_id)
+    await hass.async_block_till_done()
+    result = await hass.config_entries.options.async_init(no_delete_all.entry_id)
+    assert result["type"] is FlowResultType.MENU
+    assert "delete_all" not in result["menu_options"]

@@ -55,7 +55,7 @@ api:
               - script.stop: do_enroll
               - logger.log: "Enrollment cancelled"
               - homeassistant.event:
-                  event: esphome.fake_finger_enrollment_failed
+                  event: esphome.fake_finger_r503_enrollment_failed
                   data:
                     finger_id: !lambda "return to_string(id(enroll_slot));"
     - action: delete
@@ -132,7 +132,7 @@ script:
                 format: "Processed image %d"
                 args: ["iteration + 1"]
             - homeassistant.event:
-                event: esphome.fake_finger_enrollment_scan
+                event: esphome.fake_finger_r503_enrollment_scan
                 data:
                   finger_id: !lambda "return to_string(slot);"
                   scan_num: !lambda "return to_string(iteration + 1);"
@@ -143,7 +143,7 @@ script:
           then:
             - logger.log: "Scans do not match"
             - homeassistant.event:
-                event: esphome.fake_finger_enrollment_failed
+                event: esphome.fake_finger_r503_enrollment_failed
                 data:
                   finger_id: !lambda "return to_string(slot);"
           else:
@@ -154,7 +154,7 @@ script:
             - component.update: fingerprint_count
             - component.update: stored_slots
             - homeassistant.event:
-                event: esphome.fake_finger_enrollment_done
+                event: esphome.fake_finger_r503_enrollment_done
                 data:
                   finger_id: !lambda "return to_string(slot);"
 
@@ -204,14 +204,14 @@ button:
                 id(last_finger_id).publish_state(id(touch_slot).state);
                 id(last_confidence).publish_state(id(confidence).state);
             - homeassistant.event:
-                event: esphome.fake_finger_finger_scan_matched
+                event: esphome.fake_finger_r503_finger_scan_matched
                 data:
                   finger_id: !lambda "return to_string((int) id(touch_slot).state);"
                   confidence: !lambda "return to_string((int) id(confidence).state);"
           else:
             - logger.log: "Fingerprint not matched to any saved slots"
             - homeassistant.event:
-                event: esphome.fake_finger_finger_scan_unmatched
+                event: esphome.fake_finger_r503_finger_scan_unmatched
   - platform: template
     name: "Start scanning"
     icon: mdi:play

@@ -77,7 +77,8 @@
         "menu_options": {
           "events": "Ereignisnamen bearbeiten",
           "listen": "Ereignisse vom Leser erfassen",
-          "actions": "Aktionen und Kapazität bearbeiten"
+          "actions": "Aktionen und Kapazität bearbeiten",
+          "delete_all": "Alle Fingerabdrücke löschen"
         }
       },
       "actions": {
@@ -120,13 +121,23 @@
           "enrollment_done": "Anlernen abgeschlossen",
           "enrollment_failed": "Anlernen fehlgeschlagen"
         }
+      },
+      "delete_all": {
+        "title": "Alle Fingerabdrücke löschen",
+        "description": "Alle gespeicherten Fingerabdrücke werden vom Leser gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.\n\nGib {confirm_word} ein, um zu bestätigen.",
+        "data": {
+          "confirm": "Bestätigung",
+          "confirm_word": "LÖSCHEN"
+        }
       }
     },
     "error": {
       "missing_params": "Diesem Dienst fehlen erforderliche Parameter ({missing}).",
       "invalid_event": "ESPHome-Ereignisnamen beginnen mit `esphome.`.",
       "invalid_capacity": "Gib eine Zahl ein oder wähle ein Modell aus der Liste.",
-      "nothing_captured": "Von diesem Gerät wurde kein Ereignis empfangen. Prüfe das ESP-YAML oder gib die Namen manuell ein."
+      "nothing_captured": "Von diesem Gerät wurde kein Ereignis empfangen. Prüfe das ESP-YAML oder gib die Namen manuell ein.",
+      "wrong_confirmation": "Gib {confirm_word} (in Großbuchstaben) ein, um zu bestätigen.",
+      "unavailable": "Der Leser ist nicht verfügbar. Prüfe, ob das ESPHome-Gerät online ist."
     },
     "progress": {
       "listen": "Lausche {seconds} Sekunden lang. Berühre jetzt den Fingerabdrucksensor."

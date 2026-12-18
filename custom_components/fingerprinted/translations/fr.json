@@ -77,7 +77,8 @@
         "menu_options": {
           "events": "Modifier les noms d'événements",
           "listen": "Capturer les événements du lecteur",
-          "actions": "Modifier les actions et la capacité"
+          "actions": "Modifier les actions et la capacité",
+          "delete_all": "Supprimer toutes les empreintes"
         }
       },
       "actions": {
@@ -120,13 +121,23 @@
           "enrollment_done": "Enregistrement terminé",
           "enrollment_failed": "Échec de l'enregistrement"
         }
+      },
+      "delete_all": {
+        "title": "Supprimer toutes les empreintes",
+        "description": "Toutes les empreintes enregistrées sur le lecteur seront supprimées. Cette action est irréversible.\n\nSaisissez {confirm_word} pour confirmer.",
+        "data": {
+          "confirm": "Confirmation",
+          "confirm_word": "SUPPRIMER"
+        }
       }
     },
     "error": {
       "missing_params": "Il manque des paramètres requis à ce service ({missing}).",
       "invalid_event": "Les noms d'événements ESPHome commencent par `esphome.`.",
       "invalid_capacity": "Saisissez un nombre ou choisissez un modèle dans la liste.",
-      "nothing_captured": "Aucun événement n'a été reçu de cet appareil. Vérifiez le YAML de l'ESP ou saisissez les noms manuellement."
+      "nothing_captured": "Aucun événement n'a été reçu de cet appareil. Vérifiez le YAML de l'ESP ou saisissez les noms manuellement.",
+      "wrong_confirmation": "Saisissez {confirm_word} (en majuscules) pour confirmer.",
+      "unavailable": "Le lecteur est indisponible. Vérifiez que l'appareil ESPHome est en ligne."
     },
     "progress": {
       "listen": "Écoute pendant {seconds} secondes. Touchez maintenant le capteur d'empreintes."
