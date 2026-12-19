@@ -75,8 +75,23 @@ fi
 echo "==> Pushing to origin..."
 git push
 
+echo "==> Waiting for CI run to start..."
+COMMIT=$(git rev-parse HEAD)
+for i in $(seq 1 20); do
+  RUN_ID=$(gh run list --repo "$REPO" --commit "$COMMIT" --limit 1 --json databaseId --jq '.[0].databaseId // empty' 2>/dev/null || true)
+  if [[ -n "$RUN_ID" ]]; then
+    echo "    Run $RUN_ID found."
+    break
+  fi
+  sleep 3
+done
+if [[ -z "$RUN_ID" ]]; then
+  echo "ERROR: No CI run appeared for commit $COMMIT after 60s."
+  exit 1
+fi
+
 echo "==> Waiting for CI..."
-gh run watch --repo "$REPO" --exit-status || {
+gh run watch "$RUN_ID" --repo "$REPO" --exit-status || {
   echo "ERROR: CI failed. Fix before tagging."
   exit 1
 }
