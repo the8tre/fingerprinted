@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Draft a GitHub release for the current version in manifest.json.
+#
+# Usage: scripts/draft-release
+#
+# What it does:
+#   1. Reads the version from manifest.json
+#   2. Checks pyproject.toml is in sync
+#   3. Runs ruff + pytest
+#   4. Rebuilds the Lovelace card if its source is newer than the output
+#   5. Creates a release commit (chore: release X.Y.Z) if anything is uncommitted
+#   6. Pushes to origin and waits for CI
+#   7. Tags the commit and pushes the tag
+#   8. Opens a draft GitHub release with --generate-notes so you can review before publishing
+#
+# Requires: gh CLI authenticated to github.com with the `workflow` scope
+
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+MANIFEST=custom_components/fingerprinted/manifest.json
+VERSION=$(python3 -c "import json,sys; print(json.load(open('$MANIFEST'))['version'])")
+TAG="v$VERSION"
+REPO="the8tre/fingerprinted"
+
+echo "==> Version: $VERSION  Tag: $TAG"
+
+# --- sync check ---
+PYVER=$(python3 -c "
+import re, sys
+m = re.search(r'^version\s*=\s*\"([^\"]+)\"', open('pyproject.toml').read(), re.M)
+print(m.group(1) if m else '')
+")
+if [[ "$PYVER" != "$VERSION" ]]; then
+  echo "ERROR: pyproject.toml has version '$PYVER', manifest has '$VERSION'. Sync them first."
+  exit 1
+fi
+
+# --- tag already exists? ---
+if git tag | grep -qxF "$TAG"; then
+  echo "ERROR: tag $TAG already exists. Already released?"
+  exit 1
+fi
+
+# --- lovelace rebuild if needed ---
+SRC=lovelace/src/fingerprinted-card.ts
+OUT=custom_components/fingerprinted/www/fingerprinted-card.js
+if [[ "$SRC" -nt "$OUT" ]]; then
+  echo "==> Rebuilding Lovelace card..."
+  cd lovelace && npm run build && cd ..
+fi
+
+# --- lint + tests ---
+echo "==> Running ruff..."
+.venv/bin/ruff check . && .venv/bin/ruff format --check .
+
+echo "==> Running pytest..."
+perl -e 'alarm 180; exec @ARGV' .venv/bin/pytest -q -W error::DeprecationWarning
+
+# --- stage and commit if dirty ---
+git add \
+  "$MANIFEST" \
+  pyproject.toml \
+  CHANGELOG.md \
+  lovelace/src/fingerprinted-card.ts \
+  "$OUT" \
+  2>/dev/null || true
+
+if ! git diff --cached --quiet; then
+  echo "==> Committing release..."
+  git commit -m "chore: release $VERSION"
+fi
+
+# --- push + CI ---
+echo "==> Pushing to origin..."
+git push
+
+echo "==> Waiting for CI..."
+gh run watch --repo "$REPO" --exit-status || {
+  echo "ERROR: CI failed. Fix before tagging."
+  exit 1
+}
+
+# --- tag ---
+echo "==> Tagging $TAG..."
+git tag -a "$TAG" -m "Fingerprinted $VERSION"
+git push origin "$TAG"
+
+# --- draft release ---
+echo "==> Creating draft release..."
+gh release create "$TAG" \
+  --repo "$REPO" \
+  --title "Fingerprinted $VERSION" \
+  --generate-notes \
+  --draft
+
+echo ""
+echo "Draft release created. Review and publish:"
+echo "  https://github.com/$REPO/releases/tag/$TAG"
