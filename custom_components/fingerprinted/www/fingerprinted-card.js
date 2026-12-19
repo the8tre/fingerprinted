@@ -176,7 +176,8 @@ const FINGER_LABELS = {
         right_ring: "Rechter Ringfinger", right_little: "Rechter kleiner Finger",
     },
 };
-const ALL_FINGERS = Object.keys(FINGER_LABELS.en);
+const LEFT_FINGERS = ["left_thumb", "left_index", "left_middle", "left_ring", "left_little"];
+const RIGHT_FINGERS = ["right_thumb", "right_index", "right_middle", "right_ring", "right_little"];
 // ---- card -------------------------------------------------------------------
 class FingerprintedCard extends i {
     set hass(hass) {
@@ -414,7 +415,7 @@ class FingerprintedCard extends i {
           ${this._renderAddUserOverlay()}
           ${(this._users ?? []).length === 0
             ? b `<div class="empty">${this._t("no_users")}</div>`
-            : (this._users ?? []).map((u) => this._renderUser(u))}
+            : (this._users ?? []).slice().sort((a, b) => a.user_name.localeCompare(b.user_name)).map((u) => this._renderUser(u))}
           <div class="add-user-row">
             <mwc-button @click=${() => this._openAddUser()}>${this._t("add_user")}</mwc-button>
           </div>
@@ -423,7 +424,18 @@ class FingerprintedCard extends i {
     `;
     }
     _renderUser(user) {
-        new Set(user.fingers.map((f) => f.finger));
+        const fingerMap = new Map(user.fingers.map((f) => [f.finger, f]));
+        const leftFingers = LEFT_FINGERS.map((f) => fingerMap.get(f)).filter(Boolean);
+        const rightFingers = RIGHT_FINGERS.map((f) => fingerMap.get(f)).filter(Boolean);
+        const renderFinger = (fi) => b `
+      <div class="finger enrolled">
+        <span class="finger-label">${this._finger(fi.finger)}</span>
+        <span class="slot">#${fi.finger_id}</span>
+        <ha-icon-button .label=${this._t("delete_label")} ?disabled=${user.disabled} @click=${() => this._askDelete(user.user_id, fi.finger, fi.finger_id)}>
+          <ha-icon icon="mdi:delete"></ha-icon>
+        </ha-icon-button>
+      </div>
+    `;
         return b `
       <div class="user ${user.disabled ? "disabled" : ""}">
         <div class="user-header">
@@ -438,15 +450,12 @@ class FingerprintedCard extends i {
         <div class="fingers">
           ${user.fingers.length === 0
             ? b `<div class="no-fingers">${this._t("no_fingers")}</div>`
-            : user.fingers.map((fi) => b `
-              <div class="finger enrolled">
-                <span class="finger-label">${this._finger(fi.finger)}</span>
-                <span class="slot">#${fi.finger_id}</span>
-                <ha-icon-button .label=${this._t("delete_label")} ?disabled=${user.disabled} @click=${() => this._askDelete(user.user_id, fi.finger, fi.finger_id)}>
-                  <ha-icon icon="mdi:delete"></ha-icon>
-                </ha-icon-button>
+            : b `
+              <div class="fingers-columns">
+                <div class="finger-col">${leftFingers.map(renderFinger)}</div>
+                <div class="finger-col">${rightFingers.map(renderFinger)}</div>
               </div>
-            `)}
+            `}
         </div>
       </div>
     `;
@@ -459,17 +468,19 @@ class FingerprintedCard extends i {
         if (e.kind === "picking") {
             const user = this._users.find((u) => u.user_id === e.userId);
             const enrolled = new Set(user?.fingers.map((f) => f.finger) ?? []);
+            const renderBtn = (f) => b `
+        <button
+          class="finger-btn ${enrolled.has(f) ? "re-enroll" : ""}"
+          @click=${() => this._pickFinger(f)}
+        >
+          ${this._finger(f)}${enrolled.has(f) ? " ✓" : ""}
+        </button>
+      `;
             body = b `
         <p>${this._t("pick_finger")} <strong>${e.userName}</strong>:</p>
-        <div class="finger-grid">
-          ${ALL_FINGERS.map((f) => b `
-              <button
-                class="finger-btn ${enrolled.has(f) ? "re-enroll" : ""}"
-                @click=${() => this._pickFinger(f)}
-              >
-                ${this._finger(f)}${enrolled.has(f) ? " ✓" : ""}
-              </button>
-            `)}
+        <div class="finger-pick-columns">
+          <div class="finger-col">${LEFT_FINGERS.map(renderBtn)}</div>
+          <div class="finger-col">${RIGHT_FINGERS.map(renderBtn)}</div>
         </div>
         <mwc-button @click=${() => (this._enroll = { kind: "idle" })}>${this._t("cancel")}</mwc-button>
       `;
@@ -694,8 +705,20 @@ FingerprintedCard.styles = i$3 `
       font-size: 1.05em;
     }
     .fingers {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      /* columns handled by .fingers-columns inside */
+    }
+    .fingers-columns,
+    .finger-pick-columns {
+      display: flex;
+      gap: 8px;
+    }
+    .finger-pick-columns {
+      margin: 12px 0;
+    }
+    .finger-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
       gap: 4px;
     }
     .finger {
@@ -739,12 +762,6 @@ FingerprintedCard.styles = i$3 `
       max-width: 360px;
       width: 90%;
     }
-    .finger-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin: 12px 0;
-    }
     .finger-btn {
       padding: 8px;
       border-radius: 6px;
@@ -754,7 +771,9 @@ FingerprintedCard.styles = i$3 `
       font-size: 0.85em;
     }
     .finger-btn.re-enroll {
-      border-color: var(--warning-color, orange);
+      background: var(--success-color, #4caf50);
+      color: var(--text-primary-color, #fff);
+      border-color: var(--success-color, #4caf50);
     }
     .scan-progress {
       font-size: 1.4em;
